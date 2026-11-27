@@ -5510,8 +5510,8 @@
    "type": "company",
    "is_big_company": true
   },
-  "status": "active",
-  "status_note": null,
+  "status": "discontinued",
+  "status_note": "CyberStart 平台已结束运营（官方页：platform comes to a close）。（核实 2026-11-27）",
   "cost": null,
   "fee_type": null,
   "aid": null,
@@ -5541,7 +5541,8 @@
   "red_flags": [],
   "last_verified": null,
   "sources": [
-   "https://www.cyberstartamerica.org/"
+   "https://www.cyberstartamerica.org/",
+   "https://cyberstart.com/programmes/"
   ],
   "verified_fields": []
  },
@@ -8551,8 +8552,8 @@
    "type": "company",
    "is_big_company": true
   },
-  "status": "active",
-  "status_note": null,
+  "status": "discontinued",
+  "status_note": "Google 已于 2025-06-30 关停 CS First，转为支持 Raspberry Pi Foundation 的 Experience CS。（核实 2026-11-27）",
   "cost": null,
   "fee_type": null,
   "aid": null,
@@ -8582,7 +8583,8 @@
   "red_flags": [],
   "last_verified": null,
   "sources": [
-   "https://csfirst.withgoogle.com/"
+   "https://csfirst.withgoogle.com/",
+   "https://support.google.com/csfirst/answer/15848549"
   ],
   "verified_fields": []
  },
@@ -13760,8 +13762,8 @@
    "type": "nonprofit",
    "is_big_company": false
   },
-  "status": "active",
-  "status_note": null,
+  "status": "discontinued",
+  "status_note": "依托 CyberStart 平台，官方页标注 2020–2024，平台已结束运营。（核实 2026-11-27）",
   "cost": null,
   "fee_type": null,
   "aid": null,
@@ -13791,7 +13793,8 @@
   "red_flags": [],
   "last_verified": null,
   "sources": [
-   "https://www.nationalcyberscholarship.org/"
+   "https://www.nationalcyberscholarship.org/",
+   "https://cyberstart.com/programmes/"
   ],
   "verified_fields": []
  },

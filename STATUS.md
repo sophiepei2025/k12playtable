@@ -1,8 +1,8 @@
 # STATUS.md — 课外活动 / edmoat-extracurriculars
 
 ## 最后更新
-- **时间**：2026-11-23
-- **分支**：`feat/mvp-core-mcp`
+- **时间**：2026-11-27
+- **分支**：`feat/break-planner`
 - **执行者**：Claude
 
 ## 已完成（MVP + 只读 MCP）
@@ -36,7 +36,17 @@
 11. **MVP 模型切到千问中国**：新增 provider `qwen-cn`（北京，默认），key 按地区拆成 `DASHSCOPE_API_KEY_CN`、`_US`、`_INTL`（旧的 `DASHSCOPE_API_KEY` 仍兼容）。家庭数据走中国节点需要明确设置 `LLM_ALLOW_FAMILY_DATA_ON=qwen-cn`；成本按各地区价格分别记录；`/health` 显示当前 provider。
 12. **主流媒体与文学杂志赛事入库**：往 `data/overrides/added.json` 补充 22 项主流媒体/文学期刊/文化基金会年度学生写作与新闻竞赛（*Harvard Crimson*、*HIR*、*BBC*、*FT & RGS*、*The Guardian*、*NPR*、*Pulitzer*、*C-SPAN*、*Kenyon Review*、*Adroit*、*One Teen Story*、*Concord Review*、*Polyphony Lit*、*Rattle*、*Stone Soup*、*Teen Ink*、*Bennington*、*Foyle*、*Orwell*、*Bow Seat*、*Quill and Scroll*、*SPJ/JEA*），重编 `data/activities.json` 与 `public/data/activities.json` 至 **355 条**，34 项测试全通过。
 
+13. **Break Planner v1（PRD `docs/PRD.md`，统筹见 `docs/ORCHESTRATION.md`）**：
+    - 日历引擎 `src/core/calendar.ts` / `holidays.ts` / `schools.ts`：美加公共假日按规则计算；GTA+Waterloo 12 局 2026–27 校历 `data/calendars/ontario_boards_2026-27.json`；长周末确定性规则；用户块 `.ics`。
+    - 推荐 `src/core/recommend.ts`、首页 `src/core/homepage.ts`；付费推荐走服务端 `POST /api/recommend`（`PAID_ACCESS_TOKENS` Bearer，与 `/mcp` 共用 `src/api/auth.ts`）。
+    - 前端：日历首屏、Add/重叠提示/导出、付费提示条、大厂名字墙、Browse programs 降级、EN/中文（`src/web/i18n.ts` + `i18n-content.ts`），加拿大标 "coming soon"。
+    - 数据门槛：`npx tsx scripts/data-gate.ts` → `data/reports/data-gate.md`（2026-11-27 四项均未达标）。
+    - 停办：CS First、CyberStart America、NCSC 已附官方来源入库；TD Community Leadership 经核实仍在运营，未改。
+    - 测试 68 个全过。
+
 ## 待办 / 下一步
+- [ ] **上线前必须**：补推荐池申请窗口+费用核实（data-gate 列出优先 50 条）、补 `organizer.name`、加拿大补到 20+。
+- [ ] Browse 页的 signals 解释在中文模式仍为英文（core 文本，需结构化后再本地化）。
 - [ ] 配置 `DASHSCOPE_API_KEY_CN`（北京 key，MVP 默认 qwen-cn），跑 `npm run extract -- --limit 50 --yes`，再人工审核补齐高频 50 条的 5 个决策字段。
 - [ ] 实测 qwen-cn 下 `response_format=json_object` 和 `enable_thinking=false` 是否被三个模型接受。
 - [ ] （预留）切美国：填 `DASHSCOPE_API_KEY_US` → `LLM_PROVIDER=qwen-us` → 删 `LLM_ALLOW_FAMILY_DATA_ON`；切之前实测三个模型在「美国」部署范围是否可用。

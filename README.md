@@ -4,7 +4,7 @@
 
 - **网页**：`public/`，英文界面，搜索 + 筛选 + 「Is it worth it?」信号解读 + 收藏 + 最多 3 个并排对比 + 截止日 `.ics` 导出 + 一句话搜索（Qwen）。
 - **MCP**：`/mcp`（无状态 Streamable HTTP）和本地 stdio。6 个免费只读 tool + 2 个付费 tool + 2 个 prompt。
-- **公开 API**：`/api/activities`、`/api/parse-query`，以及 `/llms.txt`、`/openapi.json`。
+- **公开 API**：`/api/activities`、`/api/parse-query`，以及 `/llms.txt`、`/openapi.json`；付费 `POST /api/recommend`（Bearer，`PAID_ACCESS_TOKENS`）。
 - **数据管线**：Qwen 从官网抽取字段 → 逐字引用校验 → 人工审核 → 上线。
 
 网页、API、MCP 共用 `src/core/`（网页通过 esbuild 打包同一份代码），没有第二套实现。
