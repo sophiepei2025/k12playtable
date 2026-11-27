@@ -19,7 +19,8 @@ const POOL_TARGET = 0.8;
 /** Gate 3 target from STATUS.md (20+ Canadian records). */
 const CANADA_TARGET = 20;
 /** data/cleaning-report.md §5.1: confirmed discontinued but still status=active in activities.json. */
-const REPORTED_DISCONTINUED = new Set(["google-cs-first", "cyberstart", "national_cyber_scholarship_competition", "td-community-leadership-scholarship"]);
+// td-community-leadership-scholarship was checked 2026-11-27: still running (2025-10 deadline), not discontinued.
+const REPORTED_DISCONTINUED = new Set(["google-cs-first", "cyberstart", "national_cyber_scholarship_competition"]);
 
 const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : "n/a");
 const pass = (ok: boolean) => (ok ? "PASS" : "FAIL");

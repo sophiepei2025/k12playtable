@@ -7,14 +7,14 @@ A field counts as verified only when it is listed in `verified_fields` and `last
 
 | # | Gate | Current | Target | Status |
 | --- | --- | --- | --- | --- |
-| 1 | HS recommend pool with verified application window **and** cost | 0 / 272 (0.0%) | ≥ 80% (placeholder; PRD says TBD) | FAIL |
-| 2 | Every name-wall name has ≥ 1 active HS record (and not only records reported discontinued) | 33 names; 0 empty; 1 at risk | 0 empty, 0 at risk | FAIL |
+| 1 | HS recommend pool with verified application window **and** cost | 0 / 269 (0.0%) | ≥ 80% (placeholder; PRD says TBD) | FAIL |
+| 2 | Every name-wall name has ≥ 1 active HS record (and not only records reported discontinued) | 33 names; 0 empty; 0 at risk | 0 empty, 0 at risk | PASS |
 | 3 | Canada coverage (HS, active, country = CA) | 3 (4 CA records total) | ≥ 20 | FAIL → **show "Coming soon" for Canada** |
 | 4 | "Free at home" number (fee_type = free, online, every entry verified) | 2 counted, 0 verified | ≥ 10, all verified | FAIL → showOnHomepage = false |
 
 ### Gate 1 detail
 
-- HS active pool: 272
+- HS active pool: 269
 - Verified application window (deadline or open date): 1 (0.4%)
 - Verified cost (cost or fee_type verified): 0 (0.0%)
 - Both: 0
@@ -22,12 +22,12 @@ A field counts as verified only when it is listed in `verified_fields` and `last
 
 ### Gate 2 detail
 
-Wall (name: records): Google 4, Microsoft 3, Bank of America 2, Amazon 1, Apple 1, BBC 1, Bloomberg 1, Boeing 1, Chick-fil-A 1, Cisco 1, Financial Times & Royal Geographical Society 1, Ford 1, IBM 1, Intel 1, Jane Street 1, Lockheed Martin 1, McDonald's 1, Meta 1, National Geographic 1, Northrop Grumman 1, Prudential 1, RBC 1, Roblox 1, Samsung 1, Scholastic 1, Shell 1, Shopify 1, Snap 1, Sony 1, TD 1, The New York Times 1, Toshiba 1, Vans 1.
+Wall (name: records): Google 3, Microsoft 3, Bank of America 2, Amazon 1, Apple 1, BBC 1, Bloomberg 1, Boeing 1, Chick-fil-A 1, Cisco 1, Financial Times & Royal Geographical Society 1, Ford 1, IBM 1, Intel 1, Jane Street 1, Lockheed Martin 1, McDonald's 1, Meta 1, National Geographic 1, Northrop Grumman 1, Prudential 1, RBC 1, Roblox 1, Samsung 1, Scholastic 1, Shell 1, Shopify 1, Snap 1, Sony 1, TD 1, The New York Times 1, Toshiba 1, Vans 1.
 
 - Names that rely only on the title → brand map (organizer.name empty on every record): 31 of 33.
-- Names at risk (every record is reported discontinued in cleaning-report §5.1 but still `status = active`): TD.
-- Reported discontinued but still active in data (fix `status` in overrides): `cyberstart`, `google-cs-first`, `national_cyber_scholarship_competition`, `td-community-leadership-scholarship`.
-- Big-company HS records left off the wall (no organizer.name and no known brand in title): `conrad_challenge` (Conrad Challenge), `cyberstart` (CyberStart America), `8j12R0J4zoemP7ULzdIs` (First Robotics Competition), `mlh-fellowship` (Major League Hacking (MLH) Fellowship), `biogenius_challenge` (The BioGENEius Challenge), `plant_the_moon_challenge` (The Plant the Moon Challenge).
+- Names at risk (every record is reported discontinued in cleaning-report §5.1 but still `status = active`): none.
+- Reported discontinued but still active in data (fix `status` in overrides): none.
+- Big-company HS records left off the wall (no organizer.name and no known brand in title): `conrad_challenge` (Conrad Challenge), `8j12R0J4zoemP7ULzdIs` (First Robotics Competition), `mlh-fellowship` (Major League Hacking (MLH) Fellowship), `biogenius_challenge` (The BioGENEius Challenge), `plant_the_moon_challenge` (The Plant the Moon Challenge).
 
 ### Gate 3 detail
 
@@ -64,39 +64,39 @@ Score = number of 56 searches (US/CA × grade 9–12 × 7 goals, signal-first or
 | 15 | `one-teen-story-contest` | One Teen Story Contest (by One Story) | 16 | online | app window, start/end, cost, hours/week, selectivity |
 | 16 | `polyphony-lit` | Polyphony Lit & Claudia Ann Seiler Awards | 16 | online | app window, start/end, cost, hours/week, selectivity |
 | 17 | `pulitzer-fighting-words-poetry` | Pulitzer Center Fighting Words Poetry Contest & Local Letters | 16 | online | app window, start/end, cost, hours/week, selectivity |
-| 18 | `adroit-prizes-poetry-prose` | The Adroit Prizes for Poetry and Prose | 16 | online | app window, start/end, cost, hours/week, selectivity |
-| 19 | `the-concord-review` | The Concord Review (History Research Journal & Prizes) | 16 | online | app window, start/end, cost, hours/week, selectivity |
-| 20 | `harvard-crimson-global-essay-competition` | The Harvard Crimson Global Essay Competition (HCGEC) | 16 | online | app window, start/end, cost, hours/week, selectivity |
-| 21 | `stanford-aimi-summer-research` | Stanford AIMI Summer Research Internship | 14 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 22 | `ACM_programming` | Association for Computing Machinery (ACM) | 13 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 23 | `interact_club` | Interact Club | 13 | in_person | app window, start/end, cost, hours/week, selectivity, intl ok, city |
-| 24 | `berkely_academic_year_program` | Berkeley Academic Year Program (B-A-Y-P) | 12 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 25 | `c-span-studentcam` | C-SPAN StudentCam Documentary Competition | 12 | online | app window, start/end, cost, hours/week, selectivity |
-| 26 | `caribou_math_competition` | Caribou Math Contests | 12 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 27 | `davidson-fellows-scholarship` | Davidson Fellows Scholarship | 12 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 28 | `envirothon_competition` | Envirothon | 12 | in_person | app window, start/end, cost, hours/week, selectivity, intl ok, city |
-| 29 | `npr-student-podcast-challenge` | NPR Student Podcast Challenge | 12 | online | app window, start/end, cost, hours/week, selectivity |
-| 30 | `technovation` | Technovation | 12 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 31 | `technovation-girls` | Technovation Girls | 12 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 32 | `the-coding-school-research` | The Coding School National High School Research Program | 12 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 33 | `world_series_innovation` | World Series of Innovation (WSI) | 12 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 34 | `apple-student-internships` | Apple Student Internships & Swift Student Challenge | 11 | hybrid | app window, start/end, cost, hours/week, selectivity, intl ok, city, organizer.name |
+| 18 | `stanford-aimi-summer-research` | Stanford AIMI Summer Research Internship | 16 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 19 | `technovation` | Technovation | 16 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 20 | `adroit-prizes-poetry-prose` | The Adroit Prizes for Poetry and Prose | 16 | online | app window, start/end, cost, hours/week, selectivity |
+| 21 | `the-concord-review` | The Concord Review (History Research Journal & Prizes) | 16 | online | app window, start/end, cost, hours/week, selectivity |
+| 22 | `harvard-crimson-global-essay-competition` | The Harvard Crimson Global Essay Competition (HCGEC) | 16 | online | app window, start/end, cost, hours/week, selectivity |
+| 23 | `technovation-girls` | Technovation Girls | 15 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 24 | `the-coding-school-research` | The Coding School National High School Research Program | 14 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 25 | `ACM_programming` | Association for Computing Machinery (ACM) | 13 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 26 | `interact_club` | Interact Club | 13 | in_person | app window, start/end, cost, hours/week, selectivity, intl ok, city |
+| 27 | `apple-student-internships` | Apple Student Internships & Swift Student Challenge | 12 | hybrid | app window, start/end, cost, hours/week, selectivity, intl ok, city, organizer.name |
+| 28 | `berkely_academic_year_program` | Berkeley Academic Year Program (B-A-Y-P) | 12 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 29 | `c-span-studentcam` | C-SPAN StudentCam Documentary Competition | 12 | online | app window, start/end, cost, hours/week, selectivity |
+| 30 | `caribou_math_competition` | Caribou Math Contests | 12 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 31 | `davidson-fellows-scholarship` | Davidson Fellows Scholarship | 12 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 32 | `envirothon_competition` | Envirothon | 12 | in_person | app window, start/end, cost, hours/week, selectivity, intl ok, city |
+| 33 | `npr-student-podcast-challenge` | NPR Student Podcast Challenge | 12 | online | app window, start/end, cost, hours/week, selectivity |
+| 34 | `world_series_innovation` | World Series of Innovation (WSI) | 12 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
 | 35 | `conrad_challenge` | Conrad Challenge | 11 | hybrid | app window, start/end, cost, hours/week, selectivity, intl ok, city, organizer.name |
 | 36 | `ann_neuroscience_research_prize` | ANN Neuroscience Research Prize | 11 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
 | 37 | `cisco-networking-academy` | Cisco Networking Academy & Co-op Program | 10 | online | app window, start/end, cost, hours/week, selectivity, intl ok, organizer.name |
 | 38 | `destination_imagination_competition` | Destination Imagination | 10 | in_person | app window, start/end, cost, hours/week, selectivity, intl ok, city |
-| 39 | `google-cs-first` | Google CS First | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok, organizer.name |
-| 40 | `ibm-skillsbuild` | IBM SkillsBuild for Students | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok, organizer.name |
-| 41 | `imagine_cup_microsoft` | Imagine Cup - Microsoft | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok, organizer.name |
-| 42 | `sony_world_photography_awards` | SONY World Photography Awards Youth Competition | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok, organizer.name |
-| 43 | `allamericanhsfilmfestival` | All American High School Film Festival | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 44 | `berkeley_entrepreneurship_program` | Berkeley High School Entrepreneurship Program (BHSEP) | 8 | in_person | app window, start/end, cost, hours/week, selectivity, intl ok, city |
-| 45 | `built-by-girls-wave` | BUILT BY GIRLS WAVE Mentorship Program | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 46 | `girls-who-code-sip` | Girls Who Code Summer Immersion Program & Pathways | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 47 | `global_youth_entrepreneurship_challenge` | Global Youth Entrepreneurship Challenge (GYEC) | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 48 | `gutenberg_award` | Gutenberg Award | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 49 | `hack-club-programs` | Hack Club High School Coding Network & Grants | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
-| 50 | `4kXWv5JIT4aKE4tzJgSA` | HOSA - Future Health Professionals | 8 | in_person | app window, start/end, cost, hours/week, selectivity, intl ok, city |
+| 39 | `ibm-skillsbuild` | IBM SkillsBuild for Students | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok, organizer.name |
+| 40 | `imagine_cup_microsoft` | Imagine Cup - Microsoft | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok, organizer.name |
+| 41 | `sony_world_photography_awards` | SONY World Photography Awards Youth Competition | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok, organizer.name |
+| 42 | `allamericanhsfilmfestival` | All American High School Film Festival | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 43 | `berkeley_entrepreneurship_program` | Berkeley High School Entrepreneurship Program (BHSEP) | 8 | in_person | app window, start/end, cost, hours/week, selectivity, intl ok, city |
+| 44 | `built-by-girls-wave` | BUILT BY GIRLS WAVE Mentorship Program | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 45 | `girls-who-code-sip` | Girls Who Code Summer Immersion Program & Pathways | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 46 | `global_youth_entrepreneurship_challenge` | Global Youth Entrepreneurship Challenge (GYEC) | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 47 | `gutenberg_award` | Gutenberg Award | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 48 | `hack-club-programs` | Hack Club High School Coding Network & Grants | 8 | online | app window, start/end, cost, hours/week, selectivity, intl ok |
+| 49 | `4kXWv5JIT4aKE4tzJgSA` | HOSA - Future Health Professionals | 8 | in_person | app window, start/end, cost, hours/week, selectivity, intl ok, city |
+| 50 | `international_chemistry_olympiad` | International Chemistry Olympiad (IChO) | 8 | in_person | app window, start/end, cost, hours/week, selectivity, intl ok, city |
 
 ## organizer.name gaps among big-company records
 

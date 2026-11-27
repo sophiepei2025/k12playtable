@@ -64,6 +64,20 @@ const DISCONTINUED: Record<string, { note: string; source: string }> = {
     note: "Google 已于 2019 年后停办 Code-in。",
     source: "https://groups.google.com/g/gci-announce/c/pmo3bvqYBew",
   },
+  "google cs first": {
+    note: "Google 已于 2025-06-30 关停 CS First，转为支持 Raspberry Pi Foundation 的 Experience CS。（核实 2026-11-27）",
+    source: "https://support.google.com/csfirst/answer/15848549",
+  },
+  "cyberstart america": {
+    note: "CyberStart 平台已结束运营（官方页：platform comes to a close）。（核实 2026-11-27）",
+    source: "https://cyberstart.com/programmes/",
+  },
+  "national cyber scholarship competition": {
+    note: "依托 CyberStart 平台，官方页标注 2020–2024，平台已结束运营。（核实 2026-11-27）",
+    source: "https://cyberstart.com/programmes/",
+  },
+  // td-community-leadership-scholarship: cleaning-report §5.1 claimed discontinued, but
+  // school listings show a 2025-10-22 deadline (2026 cycle). NOT marked — kept active.
 };
 
 /** Known duplicate raw IDs merged into a fuller primary record. */
