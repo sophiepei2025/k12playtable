@@ -76,7 +76,7 @@ test("undecided → exploration only, at most 3 distinct directions", () => {
 });
 
 test("discontinued (Google Code-In) and non-high-school programs are never recommended", () => {
-  assert.equal(byId.get("google_codein")?.status, "discontinued");
+  assert.equal(byId.get("google_codein"), undefined, "discontinued records are removed from the dataset");
   const nonHs = new Set(ACTIVITIES.filter((a) => !a.audience.includes("high_school")).map((a) => a.id));
   for (const goal of Object.keys(GOAL_SUBJECTS).concat("undecided") as RecommendInput["goal"][])
     for (const country of ["US", "CA"] as const) {

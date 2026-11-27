@@ -4,7 +4,8 @@
  *
  * Routing: each task gets its own model (see TASK_MODELS); override with
  *   LLM_PROVIDER=qwen-cn|qwen-us|qwen-intl|ark|deepseek   (MVP default: qwen-cn)
- *   LLM_MODEL_<TASK>=model-id      e.g. LLM_MODEL_NL_SEARCH=qwen3.8-flash
+ *   LLM_MODEL=model-id             one model for every task (e.g. an Ark endpoint id ep-xxxx)
+ *   LLM_MODEL_<TASK>=model-id      per task, wins over LLM_MODEL, e.g. LLM_MODEL_NL_SEARCH=qwen3.8-flash
  *
  * Data rule: calls that carry family data must use a provider whose
  * `family_data_ok` is true (Qwen US scope on dashscope-us), OR a provider the
@@ -59,13 +60,16 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
     baseUrl: "https://ark.cn-beijing.volces.com/api/v3",
     keyEnv: "ARK_API_KEY",
     family_data_ok: false,
-    note: "Volcengine Ark, Beijing. Public data only.",
+    note: "Volcengine Ark, Beijing (Doubao Seed, DeepSeek on Ark, …). Public data only. Set LLM_MODEL to the Model ID or endpoint id (ep-…) shown in the Ark console.",
+    extra: { thinking: { type: "disabled" } },
   },
   deepseek: {
     baseUrl: "https://api.deepseek.com",
     keyEnv: "DEEPSEEK_API_KEY",
     family_data_ok: false,
-    note: "DeepSeek official API, mainland China. Public data only.",
+    note: "DeepSeek official API, mainland China. Public data only. deepseek-flash = V4.1-Flash (legacy alias deepseek-v4-flash).",
+    // Thinking is on by default for V4 models; extraction wants plain JSON (api-docs.deepseek.com/guides/thinking_mode).
+    extra: { thinking: { type: "disabled" } },
   },
 };
 
@@ -75,7 +79,7 @@ export const TASK_MODELS: Record<ProviderId, Record<Task, string>> = {
   "qwen-us": { nl_search: "qwen3.7-flash", extract: "qwen-flash", plan: "qwen3.7-plus", prefill: "qwen-flash", email: "qwen3.7-flash" },
   "qwen-intl": { nl_search: "qwen3.7-flash", extract: "qwen-flash", plan: "qwen3.7-plus", prefill: "qwen-flash", email: "qwen3.7-flash" },
   ark: { nl_search: "doubao-seed-2-0-mini-260428", extract: "doubao-seed-2-0-lite-260428", plan: "doubao-seed-2-1-turbo", prefill: "doubao-seed-2-0-lite-260428", email: "doubao-seed-2-0-mini-260428" },
-  deepseek: { nl_search: "deepseek-flash", extract: "deepseek-flash", plan: "deepseek-flash", prefill: "deepseek-flash", email: "deepseek-flash" },
+  deepseek: { nl_search: "deepseek-flash", extract: "deepseek-flash", plan: "deepseek-v4-pro", prefill: "deepseek-flash", email: "deepseek-flash" },
 };
 
 const CNY = 7.1; // assumed CNY per USD, for cost logging only
@@ -97,7 +101,8 @@ export const PRICES_USD: Partial<Record<ProviderId, Record<string, [number, numb
     "qwen3.8-flash": [0.15, 0.47],
     "qwen3.7-plus": [0.4, 1.6],
   },
-  deepseek: { "deepseek-flash": [2 / CNY, 8 / CNY] }, // peak price
+  // api-docs.deepseek.com/quick_start/pricing, checked 2026-11-27. Peak (higher) cache-miss prices, so logs never under-report.
+  deepseek: { "deepseek-flash": [0.3, 1.2], "deepseek-v4-flash": [0.3, 1.2], "deepseek-v4-pro": [1.32, 3.96] },
 };
 
 export function priceFor(provider: ProviderId, model: string): [number, number] | undefined {
@@ -162,7 +167,7 @@ export class LlmClient {
   }
 
   modelFor(task: Task): string {
-    return this.env[`LLM_MODEL_${task.toUpperCase()}`] ?? TASK_MODELS[this.provider][task];
+    return this.env[`LLM_MODEL_${task.toUpperCase()}`]?.trim() || this.env.LLM_MODEL?.trim() || TASK_MODELS[this.provider][task];
   }
 
   /** Raw chat call. Returns the assistant text. */

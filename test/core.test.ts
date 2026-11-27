@@ -18,9 +18,12 @@ test("dataset: every record passes the schema and ids are unique", () => {
   assert.equal(new Set(ACTIVITIES.map((a) => a.id)).size, ACTIVITIES.length);
 });
 
-test("dataset: typo fixed, discontinued marked, university-only kept with audience", () => {
+test("dataset: typo fixed, discontinued removed, university-only kept with audience", () => {
   assert.ok(!ACTIVITIES.some((a) => a.category === "Comnpetition"));
-  assert.equal(getById(ACTIVITIES, "google_codein")?.status, "discontinued");
+  for (const id of ["google_codein", "google-cs-first", "cyberstart", "national_cyber_scholarship_competition"])
+    assert.equal(getById(ACTIVITIES, id), undefined, `${id} should be removed`);
+  assert.ok(!ACTIVITIES.some((a) => a.status === "discontinued"));
+  assert.ok(getById(ACTIVITIES, "td-community-leadership-scholarship"), "TD verified still running — kept");
   assert.ok(ACTIVITIES.some((a) => !a.audience.includes("high_school")), "undergrad/grad entries kept");
   const shad = getById(ACTIVITIES, "shad-canada")!;
   assert.equal(shad.region.country, "CA");
@@ -54,8 +57,11 @@ test("search: keyword relevance, filters and discontinued hidden by default", ()
   const r = search(ACTIVITIES, { q: "robotics", limit: 5 });
   assert.ok(r.total > 0);
   assert.match(r.results[0].name.toLowerCase(), /robot/);
-  assert.ok(!search(ACTIVITIES, { q: "code-in" }).results.some((x) => x.id === "google_codein"));
-  assert.ok(search(ACTIVITIES, { q: "code-in", include_discontinued: true }).results.some((x) => x.id === "google_codein"));
+  // discontinued filter still guards data from other sources (e.g. added.json before a rebuild)
+  const gone = { ...getById(ACTIVITIES, r.results[0].id)!, id: "gone-x", status: "discontinued" as const };
+  const withGone = [...ACTIVITIES, gone];
+  assert.ok(!search(withGone, { q: "robotics", limit: 500 }).results.some((x) => x.id === "gone-x"));
+  assert.ok(search(withGone, { q: "robotics", limit: 500, include_discontinued: true }).results.some((x) => x.id === "gone-x"));
   const ca = search(ACTIVITIES, { country: ["CA"], limit: 50 });
   assert.ok(ca.results.every((x) => x.country === "CA"));
   const hs = search(ACTIVITIES, { audience: ["high_school"], grade: 12, limit: 200 });

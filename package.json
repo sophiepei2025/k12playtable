@@ -20,7 +20,9 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
     "build:web": "esbuild src/web/main.ts --bundle --format=esm --minify --target=es2020 --outfile=public/app.js",
-    "serve": "npm run build && tsx scripts/dev-server.ts"
+    "serve": "npm run build && tsx scripts/dev-server.ts",
+    "setup:llm": "bash scripts/set-llm-key.sh",
+    "setup:qwen": "bash scripts/set-llm-key.sh qwen"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",

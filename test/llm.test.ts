@@ -146,3 +146,25 @@ test("keywordFilters: rules for grade, country, format, type; stopwords removed"
   assert.deepEqual(keywordFilters("online CS research for 11th grade"), { audience: ["high_school"], grade: 11, environment: ["online"], category: ["Academic Research"], q: "cs" });
   assert.equal(keywordFilters("十年级 多伦多 机器人").grade, 10);
 });
+
+test("deepseek / ark: thinking disabled, LLM_MODEL global override, per-task wins", async () => {
+  const bodies: Array<Record<string, unknown>> = [];
+  const capture = (async (_u: string, init: RequestInit) => {
+    bodies.push(JSON.parse(String(init.body)));
+    return new Response(JSON.stringify({ choices: [{ message: { content: "{}" } }], usage: { prompt_tokens: 1000, completion_tokens: 100 } }), { status: 200 });
+  }) as unknown as (u: string, i: RequestInit) => Promise<Response>;
+  const usages: Array<{ cost_usd: number | null }> = [];
+  const ds = new LlmClient({ env: { LLM_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "k" }, fetchImpl: capture, onUsage: (u) => usages.push(u) });
+  assert.equal(ds.modelFor("extract"), "deepseek-flash");
+  await ds.chat("extract", [{ role: "user", content: "x" }], { json: true });
+  assert.deepEqual(bodies[0].thinking, { type: "disabled" });
+  assert.equal(bodies[0].model, "deepseek-flash");
+  assert.ok(usages[0].cost_usd !== null && usages[0].cost_usd > 0, "deepseek cost is logged");
+
+  const ark = new LlmClient({ env: { LLM_PROVIDER: "ark", ARK_API_KEY: "k", LLM_MODEL: "ep-123", LLM_MODEL_PLAN: "doubao-x" }, fetchImpl: capture });
+  assert.equal(ark.modelFor("extract"), "ep-123");
+  assert.equal(ark.modelFor("plan"), "doubao-x");
+  await ark.chat("extract", [{ role: "user", content: "x" }]);
+  assert.deepEqual(bodies[1].thinking, { type: "disabled" });
+  assert.equal(bodies[1].model, "ep-123");
+});

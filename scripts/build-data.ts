@@ -58,7 +58,12 @@ const TEAM: Record<string, Activity["team"]> = {
 
 const GRADE_NUM: Record<string, number> = { "9th Grade": 9, "10th Grade": 10, "11th Grade": 11, "12th Grade": 12 };
 
-/** Known discontinued programs. Each entry must carry a source. */
+/**
+ * Known discontinued programs. Each entry must carry a source.
+ * Policy (2026-11-27): discontinued records are REMOVED from data/activities.json, not kept
+ * with status=discontinued. data/raw stays untouched; removals are logged in
+ * data/reports/removed-discontinued.md for audit.
+ */
 const DISCONTINUED: Record<string, { note: string; source: string }> = {
   "google code-in": {
     note: "Google 已于 2019 年后停办 Code-in。",
@@ -200,7 +205,27 @@ export function build(): Activity[] {
     console.error(`build-data: ${errors.length} error(s)\n` + errors.join("\n"));
     process.exit(1);
   }
-  return [...byId.values()];
+  const all = [...byId.values()];
+  REMOVED.length = 0;
+  REMOVED.push(...all.filter((a) => a.status === "discontinued"));
+  return all.filter((a) => a.status !== "discontinued");
+}
+
+/** Records dropped by the last build() because they are discontinued. */
+export const REMOVED: Activity[] = [];
+
+function removedReport(list: Activity[]): string {
+  const rows = list.map((a) => `| \`${a.id}\` | ${a.name} | ${a.status_note ?? ""} | ${a.sources.filter((s) => s !== a.link).join(" ")} |`);
+  return [
+    "# 已停办、已从数据中删除的项目",
+    "",
+    "由 `npm run build:data` 生成。原始记录仍在 `data/raw/`；停办名单与来源在 `scripts/build-data.ts` 的 `DISCONTINUED`。",
+    "",
+    "| id | 名称 | 说明 | 来源 |",
+    "|---|---|---|---|",
+    ...rows,
+    "",
+  ].join("\n");
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
@@ -208,6 +233,9 @@ if (isMain) {
   const list = build();
   const json = JSON.stringify(list, null, 1) + "\n";
   writeFileSync(p("data/activities.json"), json);
+  mkdirSync(p("data/reports"), { recursive: true });
+  writeFileSync(p("data/reports/removed-discontinued.md"), removedReport(REMOVED));
+  console.log(`build-data: removed ${REMOVED.length} discontinued: ${REMOVED.map((a) => a.id).join(", ")}`);
   mkdirSync(p("public/data"), { recursive: true });
   writeFileSync(p("public/data/activities.json"), JSON.stringify(list)); // minified copy for the web page
   mkdirSync(p("skills/extracurricular-schedule-planner"), { recursive: true });

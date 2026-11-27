@@ -41,8 +41,9 @@
     - 推荐 `src/core/recommend.ts`、首页 `src/core/homepage.ts`；付费推荐走服务端 `POST /api/recommend`（`PAID_ACCESS_TOKENS` Bearer，与 `/mcp` 共用 `src/api/auth.ts`）。
     - 前端：日历首屏、Add/重叠提示/导出、付费提示条、大厂名字墙、Browse programs 降级、EN/中文（`src/web/i18n.ts` + `i18n-content.ts`），加拿大标 "coming soon"。
     - 数据门槛：`npx tsx scripts/data-gate.ts` → `data/reports/data-gate.md`（2026-11-27 四项均未达标）。
-    - 停办：CS First、CyberStart America、NCSC 已附官方来源入库；TD Community Leadership 经核实仍在运营，未改。
-    - 测试 68 个全过。
+    - 停办：**直接从数据中删除**（Google Code-In、CS First、CyberStart America、NCSC，共 4 条 → 350 条），留档 `data/reports/removed-discontinued.md`；TD Community Leadership 经核实仍在运营，保留。
+    - 模型：`npm run setup:llm` 菜单选 千问（北京）/ DeepSeek 官方（deepseek-flash = V4.1 Flash，关闭思考）/ 火山方舟（`LLM_MODEL` 填 Model ID 或 ep-…）；新增全局 `LLM_MODEL` 覆盖。
+    - 测试 69 个全过。
 
 ## 待办 / 下一步
 - [ ] **上线前必须**：补推荐池申请窗口+费用核实（data-gate 列出优先 50 条）、补 `organizer.name`、加拿大补到 20+。
