@@ -11,18 +11,8 @@ import { checkConflicts, getDeadlines, PLANNING_DEFAULTS, type Conflict, type De
  * Unknown stays unknown: nothing unverified becomes a dated reminder.
  */
 
-/**
- * Local copy of WS-A's `UserBlock` (src/core/calendar.ts), structurally
- * identical to the ORCHESTRATION.md contract. Orchestrator: replace with
- * `import type { UserBlock } from "./calendar.js"` on merge.
- */
-export interface UserBlock {
-  id: string;
-  title: string;
-  start: string; // YYYY-MM-DD inclusive
-  end: string; // YYYY-MM-DD inclusive
-  hoursPerWeek?: number;
-}
+import type { UserBlock } from "./calendar.js";
+export type { UserBlock };
 
 export type AcademicGoal = "cs" | "math_science" | "medicine_health" | "business_econ" | "writing_journalism" | "arts" | "undecided";
 
