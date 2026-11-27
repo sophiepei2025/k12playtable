@@ -21,6 +21,7 @@ import {
   type UserBlock,
 } from "./core-api.js";
 import { locale, regionName, t, type Key } from "./i18n.js";
+import { localizeConflict, localizeNote, localizeTitle } from "./i18n-content.js";
 import { $, closeModal, download, esc, openModal, toast } from "./ui.js";
 
 const BLOCKS_KEY = "bp_blocks_v1";
@@ -170,8 +171,8 @@ function itemsByDay(): Map<string, DayItem[]> {
   return map;
 }
 
-/** Rule-generated long weekends get a translated title; holiday / break names come from the engine as-is. */
-const evTitle = (e: CalendarEvent) => (e.kind === "long_weekend" ? t("kind.long_weekend") : e.title);
+/** Engine titles (holidays, breaks, PA days) are localized in the web layer; user blocks and program names stay as typed. */
+const evTitle = (e: CalendarEvent) => (e.kind === "long_weekend" ? t("kind.long_weekend") : e.kind === "user_block" ? e.title : localizeTitle(e.title));
 
 function certLabel(c: CalendarEvent["certainty"]) {
   return c === "estimated" ? t("cert.estimated") : c === "unverified" ? t("cert.unverified") : "";
@@ -279,7 +280,11 @@ function renderOverlaps() {
   box.hidden = false;
 }
 
+/** PRD §6 gate 3: Canada has < 20 high-school records, so recommendations are flagged "coming soon". */
+const CANADA_READY = false;
+
 export function renderCalendar() {
+  $("caSoon").hidden = !(hero && hero.country === "CA" && !CANADA_READY);
   if (!hero || !cal) return;
   const { from, to } = hero;
   $("calBoard").innerHTML = renderBoard();
@@ -395,12 +400,12 @@ function renderPlan() {
       return `<tr><td>${name}</td><td data-label="${esc(t("paid.when"))}">${when}</td><td data-label="${esc(t("paid.hours"))}">${hours}</td><td data-label="${esc(t("paid.cost"))}">${costCell(e.costStatus)}</td><td data-label="${esc(t("paid.deadline"))}">${dl}</td></tr>`;
     })
     .join("");
-  const conflicts = plan.conflicts.length ? `<h3>${esc(t("paid.clashes"))}</h3><ul>${plan.conflicts.map((c) => `<li>${esc(c.detail)}</li>`).join("")}</ul>` : "";
+  const conflicts = plan.conflicts.length ? `<h3>${esc(t("paid.clashes"))}</h3><ul>${[...new Set(plan.conflicts.map((c) => localizeConflict({ ...c, items: c.items.map((id) => plan!.plan.find((p) => p.activityId === id)?.name ?? id) })))].map((line) => `<li>${esc(line)}</li>`).join("")}</ul>` : "";
   const rem = plan.reminders.slice(0, 6);
   const reminders = rem.length
     ? `<h3>${esc(t("paid.reminders"))}</h3><ul>${rem.map((r) => `<li>${esc(fmtDay(r.date, { year: "numeric", month: "short", day: "numeric" }))} — ${esc(r.name)}: ${esc(t(`rem.${r.type}` as Key))}</li>`).join("")}</ul>`
     : "";
-  const notes = plan.notes.length ? `<p>${plan.notes.map(esc).join("<br>")}</p>` : "";
+  const notes = plan.notes.length ? `<p>${plan.notes.map((n) => esc(localizeNote(n))).join("<br>")}</p>` : "";
   p.innerHTML = `<h3>${esc(t("paid.title", { from: fmtDay(hero.from), to: fmtDay(hero.to) }))}</h3>
     ${plan.plan.length ? `<table class="plan-table"><thead><tr><th></th><th>${esc(t("paid.when"))}</th><th>${esc(t("paid.hours"))}</th><th>${esc(t("paid.cost"))}</th><th>${esc(t("paid.deadline"))}</th></tr></thead><tbody>${rows}</tbody></table>` : `<p>${esc(t("paid.none"))}</p>`}
     ${notes}${conflicts}${reminders}
