@@ -17,10 +17,10 @@ async function connect(paid: boolean) {
 }
 const parse = (r: { content: unknown }) => JSON.parse((r.content as Array<{ text: string }>)[0].text);
 
-test("free tier: 6 read-only tools + 2 prompts; paid tools hidden", async () => {
+test("free tier: 7 read-only tools + 2 prompts; paid tools hidden", async () => {
   const c = await connect(false);
   const tools = (await c.listTools()).tools;
-  assert.deepEqual(tools.map((t) => t.name).sort(), ["compare_activities", "explain_signals", "get_activity", "get_planning_rules", "report_issue", "search_activities"]);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["compare_activities", "explain_signals", "get_activity", "get_homepage_highlights", "get_planning_rules", "report_issue", "search_activities"]);
   assert.ok(tools.every((t) => t.annotations?.readOnlyHint === true));
   assert.deepEqual((await c.listPrompts()).prompts.map((p) => p.name).sort(), ["compare-programs", "plan-my-year"]);
 });
@@ -44,7 +44,7 @@ test("tools return useful JSON", async () => {
 test("paid tier: check_conflicts and get_deadlines", async () => {
   const c = await connect(true);
   const names = (await c.listTools()).tools.map((t) => t.name);
-  assert.ok(names.includes("check_conflicts") && names.includes("get_deadlines"));
+  assert.ok(names.includes("check_conflicts") && names.includes("get_deadlines") && names.includes("recommend_break_plan"));
   const r = parse(
     await c.callTool({
       name: "check_conflicts",
