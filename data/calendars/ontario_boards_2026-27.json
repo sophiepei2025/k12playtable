@@ -1,0 +1,1119 @@
+{
+  "schema": "recess.board-calendar.v1",
+  "region": "ON",
+  "country": "CA",
+  "school_year": "2026-27",
+  "verified_on": "2026-11-23",
+  "source_doc": "gta-board-calendars-2026-27.md (official board websites, checked 2026-11-23)",
+  "certainty_default": "official",
+  "province_wide": {
+    "first_day": "2026-09-08",
+    "common_pa_days": [
+      "2026-09-02",
+      "2026-09-03"
+    ],
+    "school_holidays": [
+      {
+        "date": "2026-09-07",
+        "label": "Labour Day"
+      },
+      {
+        "date": "2026-10-12",
+        "label": "Thanksgiving"
+      },
+      {
+        "date": "2027-02-15",
+        "label": "Family Day"
+      },
+      {
+        "date": "2027-03-26",
+        "label": "Good Friday"
+      },
+      {
+        "date": "2027-03-29",
+        "label": "Easter Monday"
+      },
+      {
+        "date": "2027-05-24",
+        "label": "Victoria Day"
+      }
+    ],
+    "winter_break": {
+      "start": "2026-12-21",
+      "end": "2027-01-01"
+    },
+    "march_break": {
+      "start": "2027-03-15",
+      "end": "2027-03-19"
+    }
+  },
+  "boards": [
+    {
+      "id": "tdsb",
+      "acronym": "TDSB",
+      "name": "Toronto District School Board",
+      "type": "public",
+      "area": "toronto",
+      "source": "https://www.tdsb.on.ca/Portals/0/docs/2026-27%20TDSB%20School%20Year%20Calendar%20Key%20Dates.pdf",
+      "panels": {
+        "elementary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-29"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-11-20"
+            },
+            {
+              "date": "2027-01-15"
+            },
+            {
+              "date": "2027-02-12"
+            },
+            {
+              "date": "2027-06-04"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        },
+        "secondary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-28"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-11-20"
+            },
+            {
+              "date": "2027-02-02"
+            },
+            {
+              "date": "2027-02-12"
+            },
+            {
+              "date": "2027-06-29"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        }
+      },
+      "winter_break": {
+        "start": "2026-12-21",
+        "end": "2027-01-01"
+      },
+      "march_break": {
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      "excluded_schools": [],
+      "notes": []
+    },
+    {
+      "id": "tcdsb",
+      "acronym": "TCDSB",
+      "name": "Toronto Catholic District School Board",
+      "type": "catholic",
+      "area": "toronto",
+      "source": "https://www.tcdsb.org/page/school-year-calendar",
+      "panels": {
+        "elementary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-29"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-11-20"
+            },
+            {
+              "date": "2027-01-15"
+            },
+            {
+              "date": "2027-02-12"
+            },
+            {
+              "date": "2027-06-04"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        },
+        "secondary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-28"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-11-20"
+            },
+            {
+              "date": "2027-02-02"
+            },
+            {
+              "date": "2027-02-12"
+            },
+            {
+              "date": "2027-06-29"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        }
+      },
+      "winter_break": {
+        "start": "2026-12-21",
+        "end": "2027-01-01"
+      },
+      "march_break": {
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      "excluded_schools": [],
+      "notes": []
+    },
+    {
+      "id": "pdsb",
+      "acronym": "PDSB",
+      "name": "Peel District School Board",
+      "type": "public",
+      "area": "peel",
+      "source": "https://www.peelschools.org/calendar",
+      "panels": {
+        "elementary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-30",
+            "certainty": "estimated"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2026-11-27"
+            },
+            {
+              "date": "2027-01-18"
+            },
+            {
+              "date": "2027-02-12"
+            },
+            {
+              "date": "2027-06-14"
+            }
+          ]
+        },
+        "secondary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-28",
+            "certainty": "estimated"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2027-02-03"
+            },
+            {
+              "date": "2027-02-12"
+            },
+            {
+              "date": "2027-06-29"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        }
+      },
+      "winter_break": {
+        "start": "2026-12-21",
+        "end": "2027-01-01"
+      },
+      "march_break": {
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      "excluded_schools": [
+        {
+          "name": "Roberta Bondar PS",
+          "calendar": "balanced"
+        },
+        {
+          "name": "Ray Lawson PS",
+          "calendar": "balanced"
+        },
+        {
+          "name": "Tony Pontes PS",
+          "calendar": "balanced"
+        }
+      ],
+      "notes": [
+        "推断/待确认: 小学最后一天 Jun 30；中学最后上课日 Jun 28（6/29–30 为 PA 日）。"
+      ]
+    },
+    {
+      "id": "dpcdsb",
+      "acronym": "DPCDSB",
+      "name": "Dufferin-Peel Catholic District School Board",
+      "type": "catholic",
+      "area": "peel",
+      "source": "https://www.dpcdsb.org/schools/school-year-calendar",
+      "panels": {
+        "elementary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-30"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2026-11-27"
+            },
+            {
+              "date": "2027-01-18"
+            },
+            {
+              "date": "2027-02-12"
+            },
+            {
+              "date": "2027-06-14"
+            }
+          ]
+        },
+        "secondary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-28",
+            "certainty": "estimated"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2027-02-03"
+            },
+            {
+              "date": "2027-02-12"
+            },
+            {
+              "date": "2027-06-29"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        }
+      },
+      "winter_break": {
+        "start": "2026-12-21",
+        "end": "2027-01-01"
+      },
+      "march_break": {
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      "excluded_schools": [],
+      "notes": [
+        "推断/待确认: 中学最后一天按 Jun 28 处理（官网写法与 PA 日冲突）。"
+      ]
+    },
+    {
+      "id": "yrdsb",
+      "acronym": "YRDSB",
+      "name": "York Region District School Board",
+      "type": "public",
+      "area": "york",
+      "source": "https://www2.yrdsb.ca/node/1337",
+      "panels": {
+        "elementary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-29"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2026-11-20"
+            },
+            {
+              "date": "2027-01-15"
+            },
+            {
+              "date": "2027-06-04"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        },
+        "secondary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-28"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-11-20"
+            },
+            {
+              "date": "2027-02-02"
+            },
+            {
+              "date": "2027-05-03"
+            },
+            {
+              "date": "2027-06-29"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        }
+      },
+      "winter_break": {
+        "start": "2026-12-21",
+        "end": "2027-01-01"
+      },
+      "march_break": {
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      "excluded_schools": [
+        {
+          "name": "Keswick HS",
+          "calendar": "early-start secondary"
+        },
+        {
+          "name": "Maple HS",
+          "calendar": "early-start secondary"
+        },
+        {
+          "name": "Markville SS",
+          "calendar": "early-start secondary"
+        },
+        {
+          "name": "Sutton DHS",
+          "calendar": "early-start secondary"
+        },
+        {
+          "name": "Bill Crothers SS",
+          "calendar": "balanced"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "ycdsb",
+      "acronym": "YCDSB",
+      "name": "York Catholic District School Board",
+      "type": "catholic",
+      "area": "york",
+      "source": "https://www.ycdsb.ca/school-year-calendar/",
+      "panels": {
+        "elementary": {
+          "first_day": {
+            "date": "2026-09-08",
+            "certainty": "estimated"
+          },
+          "last_day": {
+            "date": "2027-06-29",
+            "certainty": "estimated"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2026-11-20"
+            },
+            {
+              "date": "2027-01-15"
+            },
+            {
+              "date": "2027-06-04"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        },
+        "secondary": {
+          "first_day": {
+            "date": "2026-09-08",
+            "certainty": "estimated"
+          },
+          "last_day": {
+            "date": "2027-06-28",
+            "certainty": "estimated"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-11-20"
+            },
+            {
+              "date": "2027-02-02"
+            },
+            {
+              "date": "2027-05-03"
+            },
+            {
+              "date": "2027-06-29"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        }
+      },
+      "winter_break": {
+        "start": "2026-12-21",
+        "end": "2027-01-01"
+      },
+      "march_break": {
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      "excluded_schools": [],
+      "notes": [
+        "推断/待确认: 开学/最后一天未在 key-dates 页面上，按 PA 日模式推断 Sep 8 / Jun 29（小）/ Jun 28（中）。待对照 PDF。"
+      ]
+    },
+    {
+      "id": "ddsb",
+      "acronym": "DDSB",
+      "name": "Durham District School Board",
+      "type": "public",
+      "area": "durham",
+      "source": "https://www.ddsb.ca/resources/school-year-calendars/school-year-key-dates/",
+      "panels": {
+        "elementary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-29"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2026-11-13"
+            },
+            {
+              "date": "2027-01-22"
+            },
+            {
+              "date": "2027-06-04"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ],
+          "board_holidays": [
+            {
+              "date": "2026-09-04",
+              "label": "Board holiday"
+            }
+          ]
+        },
+        "secondary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-28"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2026-11-13"
+            },
+            {
+              "date": "2027-02-12"
+            },
+            {
+              "date": "2027-06-29"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        }
+      },
+      "winter_break": {
+        "start": "2026-12-21",
+        "end": "2027-01-01"
+      },
+      "march_break": {
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      "excluded_schools": [
+        {
+          "name": "C.E. Broughton PS",
+          "calendar": "modified"
+        },
+        {
+          "name": "Winchester PS",
+          "calendar": "modified"
+        },
+        {
+          "name": "Brock HS",
+          "calendar": "modified"
+        },
+        {
+          "name": "Henry Street HS",
+          "calendar": "modified"
+        },
+        {
+          "name": "Maxwell Heights SS",
+          "calendar": "modified"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "dcdsb",
+      "acronym": "DCDSB",
+      "name": "Durham Catholic District School Board",
+      "type": "catholic",
+      "area": "durham",
+      "source": "https://www.dcdsb.ca/our-families/school-year-calendar/",
+      "panels": {
+        "elementary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-29"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2026-11-13"
+            },
+            {
+              "date": "2027-01-22"
+            },
+            {
+              "date": "2027-06-04"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        },
+        "secondary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-28"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2026-11-13"
+            },
+            {
+              "date": "2027-02-12"
+            },
+            {
+              "date": "2027-06-29"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        }
+      },
+      "winter_break": {
+        "start": "2026-12-21",
+        "end": "2027-01-01"
+      },
+      "march_break": {
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      "excluded_schools": [],
+      "notes": []
+    },
+    {
+      "id": "hdsb",
+      "acronym": "HDSB",
+      "name": "Halton District School Board",
+      "type": "public",
+      "area": "halton",
+      "source": "https://www.hdsb.ca/schools/school-year-calendar/",
+      "panels": {
+        "elementary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-30"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-09"
+            },
+            {
+              "date": "2026-11-27"
+            },
+            {
+              "date": "2027-02-05"
+            },
+            {
+              "date": "2027-04-19"
+            },
+            {
+              "date": "2027-06-04"
+            }
+          ]
+        },
+        "secondary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-29"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-09"
+            },
+            {
+              "date": "2026-11-27"
+            },
+            {
+              "date": "2027-02-05"
+            },
+            {
+              "date": "2027-04-19"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        }
+      },
+      "winter_break": {
+        "start": "2026-12-21",
+        "end": "2027-01-01"
+      },
+      "march_break": {
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      "excluded_schools": [],
+      "notes": []
+    },
+    {
+      "id": "hcdsb",
+      "acronym": "HCDSB",
+      "name": "Halton Catholic District School Board",
+      "type": "catholic",
+      "area": "halton",
+      "source": "https://www.hcdsb.org/schools/school-year-calendar/2026-2027-school-year-calendar/",
+      "panels": {
+        "elementary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-30"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-09"
+            },
+            {
+              "date": "2026-11-27"
+            },
+            {
+              "date": "2027-01-29"
+            },
+            {
+              "date": "2027-04-19"
+            },
+            {
+              "date": "2027-06-04"
+            }
+          ]
+        },
+        "secondary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-29"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-09"
+            },
+            {
+              "date": "2026-11-27"
+            },
+            {
+              "date": "2027-02-05"
+            },
+            {
+              "date": "2027-04-19"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        }
+      },
+      "winter_break": {
+        "start": "2026-12-21",
+        "end": "2027-01-01"
+      },
+      "march_break": {
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      "excluded_schools": [],
+      "notes": []
+    },
+    {
+      "id": "wrdsb",
+      "acronym": "WRDSB",
+      "name": "Waterloo Region District School Board",
+      "type": "public",
+      "area": "waterloo",
+      "source": "https://schools.wrdsb.ca/school-year-information/calendars-and-important-dates/",
+      "panels": {
+        "elementary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-29"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2027-01-15"
+            },
+            {
+              "date": "2027-04-23"
+            },
+            {
+              "date": "2027-05-31"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        },
+        "secondary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-28"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2027-02-03"
+            },
+            {
+              "date": "2027-04-23"
+            },
+            {
+              "date": "2027-06-29"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        }
+      },
+      "winter_break": {
+        "start": "2026-12-21",
+        "end": "2027-01-01"
+      },
+      "march_break": {
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      "excluded_schools": [],
+      "notes": []
+    },
+    {
+      "id": "wcdsb",
+      "acronym": "WCDSB",
+      "name": "Waterloo Catholic District School Board",
+      "type": "catholic",
+      "area": "waterloo",
+      "source": "https://www.wcdsb.ca/wp-content/uploads/sites/36/2026/03/2026-2027-Elementary-Calendar.pdf",
+      "default_certainty": "unverified",
+      "panels": {
+        "elementary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-29"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2027-01-15"
+            },
+            {
+              "date": "2027-04-23"
+            },
+            {
+              "date": "2027-05-31"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ],
+          "board_holidays": [
+            {
+              "date": "2026-09-04",
+              "label": "Board holiday"
+            }
+          ]
+        },
+        "secondary": {
+          "first_day": {
+            "date": "2026-09-08"
+          },
+          "last_day": {
+            "date": "2027-06-29"
+          },
+          "pa_days": [
+            {
+              "date": "2026-09-02"
+            },
+            {
+              "date": "2026-09-03"
+            },
+            {
+              "date": "2026-10-26"
+            },
+            {
+              "date": "2027-02-03"
+            },
+            {
+              "date": "2027-04-23"
+            },
+            {
+              "date": "2027-05-31"
+            },
+            {
+              "date": "2027-06-30"
+            }
+          ]
+        }
+      },
+      "winter_break": {
+        "start": "2026-12-21",
+        "end": "2027-01-01"
+      },
+      "march_break": {
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      "excluded_schools": [],
+      "notes": [
+        "推断/待确认: WCDSB PDF 仍标 Draft；全部日期按 unverified 处理。"
+      ]
+    }
+  ]
+}
