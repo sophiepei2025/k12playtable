@@ -7,6 +7,8 @@ import { explainSignals } from "../core/signals.js";
 import { buildIssueReport } from "../core/issue.js";
 import { planningRules } from "../core/planning-rules.js";
 import { checkConflicts, getDeadlines, toICS } from "../core/planner.js";
+import { recommendPlan } from "../core/recommend.js";
+import { bigCompanyWall, freeAtHomeCount } from "../core/homepage.js";
 
 /**
  * Same skeleton as edmoat-seo-geo-mcp / marketing-mcp (Meridian pattern):
@@ -179,6 +181,18 @@ export function createExtracurricularMcpServer(ctx: RuntimeContext = {}): McpSer
     async () => okJson(planningRules()),
   );
 
+  server.registerTool(
+    "get_homepage_highlights",
+    {
+      title: "Get big-company programs and free-at-home count",
+      description:
+        "Return the big-company name wall (text names of large companies that run active programs open to high school students, with record counts) and the number of free online programs. Use when a parent asks which big companies run programs for high schoolers. showOnHomepage=false means the free count is not verified yet: do not present it as a confirmed number.",
+      inputSchema: {},
+      annotations: READ_ONLY,
+    },
+    async () => okJson({ big_company_wall: bigCompanyWall(list), free_at_home: freeAtHomeCount(list) }),
+  );
+
   // ===========================================================================
   // PAID TOOLS (only when authorised)
   // ===========================================================================
@@ -225,6 +239,33 @@ export function createExtracurricularMcpServer(ctx: RuntimeContext = {}): McpSer
       async ({ items, include_ics }) => {
         const events = getDeadlines(items, { today: ctx.today });
         return okJson(include_ics ? { events, ics: toICS(events) } : { events });
+      },
+    );
+
+    server.registerTool(
+      "recommend_break_plan",
+      {
+        title: "Recommend programs for a school break",
+        description:
+          "Build a ranked plan of programs for one high school student and one break window: filters by grade (H1), goal, country/region, format, dates in the window and budget (H4); excludes discontinued and non-high-school programs; 'undecided' returns open, low-cost exploration picks across at most 3 directions. Returns plan entries with cost and deadline certainty, deterministic conflicts, reminders 30/7/1 days before verified deadlines only, and plain-English notes on what was excluded or unverified. Present unverified items as Unverified.",
+        inputSchema: {
+          grade: z.union([z.literal(9), z.literal(10), z.literal(11), z.literal(12)]),
+          goal: z.enum(["cs", "math_science", "medicine_health", "business_econ", "writing_journalism", "arts", "undecided"]),
+          country: z.enum(["US", "CA"]),
+          region: z.string().describe("State / province two-letter code, e.g. 'ON', 'CA', 'NY'"),
+          environment: z.enum(["online", "in_person", "any"]).optional(),
+          window: z.object({ start: z.string().describe("YYYY-MM-DD"), end: z.string().describe("YYYY-MM-DD") }),
+          budget: z.number().nonnegative().optional().describe("Budget for this break; compared against verified costs only"),
+          homeCity: z.string().optional().describe("Family's city for commute estimates, e.g. 'Toronto'"),
+        },
+        annotations: READ_ONLY,
+      },
+      async (args) => {
+        try {
+          return okJson(recommendPlan(list, args, { today: ctx.today }));
+        } catch (e) {
+          return errJson(e);
+        }
       },
     );
   }
