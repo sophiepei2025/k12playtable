@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleHttpRequest } from "../src/mcp/http.js";
-import { handleActivities, handleParseQuery } from "../src/api/handlers.js";
+import { handleActivities, handleParseQuery, handleRecommend } from "../src/api/handlers.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".txt": "text/plain; charset=utf-8" };
@@ -16,6 +16,7 @@ createServer(async (req, res) => {
     if (url.pathname === "/mcp" || url.pathname === "/health") return await handleHttpRequest(req, res);
     if (url.pathname === "/api/activities") return await handleActivities(req, res);
     if (url.pathname === "/api/parse-query") return await handleParseQuery(req, res);
+    if (url.pathname === "/api/recommend") return await handleRecommend(req, res);
     const file = path.join(ROOT, url.pathname === "/" ? "index.html" : url.pathname);
     if (!file.startsWith(ROOT)) throw new Error("bad path");
     const body = await readFile(file);

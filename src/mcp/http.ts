@@ -4,6 +4,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { createExtracurricularMcpServer } from "./server.js";
 import { ACTIVITIES } from "../core/data.js";
 import { LlmClient } from "../core/llm.js";
+import { isPaid } from "../api/auth.js";
 
 /**
  * Stateless Streamable HTTP (same as edmoat-seo-geo-mcp), without the legacy
@@ -15,13 +16,7 @@ import { LlmClient } from "../core/llm.js";
  *   (comma-separated). Stopgap until per-family OAuth 2.1.
  */
 
-export function isPaid(req: IncomingMessage, env: Record<string, string | undefined> = process.env): boolean {
-  const tokens = (env.PAID_ACCESS_TOKENS ?? "").split(",").map((t) => t.trim()).filter(Boolean);
-  if (!tokens.length) return false;
-  const auth = req.headers.authorization ?? "";
-  const m = auth.match(/^Bearer\s+(.+)$/i);
-  return !!m && tokens.includes(m[1].trim());
-}
+export { isPaid };
 
 export async function handleHttpRequest(req: IncomingMessage, res: ServerResponse) {
   res.setHeader("Access-Control-Allow-Origin", "*");

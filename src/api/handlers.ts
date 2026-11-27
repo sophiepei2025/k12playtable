@@ -3,6 +3,8 @@ import { ACTIVITIES } from "../core/data.js";
 import { getById, search, type SearchFilters } from "../core/search.js";
 import { explainSignals } from "../core/signals.js";
 import { parseQuery } from "../core/nlquery.js";
+import { recommendPlan, type AcademicGoal, type RecommendInput } from "../core/recommend.js";
+import { isPaid } from "./auth.js";
 
 /** Public JSON API (no key). Same core as the MCP tools. */
 
@@ -10,7 +12,7 @@ function send(res: ServerResponse, status: number, body: unknown, extra: Record<
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     ...extra,
   });
   res.end(JSON.stringify(body));
@@ -79,6 +81,46 @@ export async function handleParseQuery(req: IncomingMessage, res: ServerResponse
     if (!text.trim()) return send(res, 400, { error: "text is required" });
     const out = await parseQuery(text, ACTIVITIES);
     return send(res, 200, out);
+  } catch (e) {
+    return send(res, 400, { error: (e as Error).message });
+  }
+}
+
+const GOALS: AcademicGoal[] = ["cs", "math_science", "medicine_health", "business_econ", "writing_journalism", "arts", "undecided"];
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Validate untrusted JSON into RecommendInput; returns an error string on bad input. */
+export function parseRecommendInput(b: Record<string, unknown>): RecommendInput | string {
+  const grade = Number(b.grade);
+  if (![9, 10, 11, 12].includes(grade)) return "grade must be 9–12";
+  const goal = String(b.goal ?? "") as AcademicGoal;
+  if (!GOALS.includes(goal)) return `goal must be one of ${GOALS.join(", ")}`;
+  const country = String(b.country ?? "");
+  if (country !== "US" && country !== "CA") return "country must be US or CA";
+  const region = String(b.region ?? "").toUpperCase().slice(0, 3);
+  if (!/^[A-Z]{2,3}$/.test(region)) return "region must be a 2-letter state/province code";
+  const w = (b.window ?? {}) as { start?: unknown; end?: unknown };
+  const start = String(w.start ?? ""), end = String(w.end ?? "");
+  if (!ISO.test(start) || !ISO.test(end) || start > end) return "window {start,end} must be YYYY-MM-DD with start <= end";
+  const env = String(b.environment ?? "any");
+  const environment = (["online", "in_person", "any"].includes(env) ? env : "any") as RecommendInput["environment"];
+  const out: RecommendInput = { grade: grade as RecommendInput["grade"], goal, country, region, environment, window: { start, end } };
+  if (b.budget !== undefined && b.budget !== null && Number.isFinite(Number(b.budget))) out.budget = Number(b.budget);
+  if (typeof b.homeCity === "string" && b.homeCity) out.homeCity = b.homeCity.slice(0, 80);
+  return out;
+}
+
+/** POST /api/recommend (paid) · Authorization: Bearer <token> · body RecommendInput → RecommendResult */
+export async function handleRecommend(req: IncomingMessage, res: ServerResponse) {
+  if (req.method === "OPTIONS") return send(res, 204, {});
+  if (req.method !== "POST") return send(res, 405, { error: "POST RecommendInput" });
+  if (!isPaid(req)) return send(res, 401, { error: "paid_access_required" }, { "Cache-Control": "no-store" });
+  try {
+    const raw = (req as IncomingMessage & { body?: unknown }).body;
+    const body = (raw && typeof raw === "object" ? raw : JSON.parse((await readBody(req)) || "{}")) as Record<string, unknown>;
+    const input = parseRecommendInput(body);
+    if (typeof input === "string") return send(res, 400, { error: input });
+    return send(res, 200, recommendPlan(ACTIVITIES, input), { "Cache-Control": "no-store" });
   } catch (e) {
     return send(res, 400, { error: (e as Error).message });
   }

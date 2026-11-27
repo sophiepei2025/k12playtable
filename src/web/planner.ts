@@ -11,7 +11,6 @@ import {
   bigCompanyWall,
   buildCalendar,
   freeAtHomeCount,
-  recommendPlan,
   userBlocksToICS,
   type AcademicGoal,
   type CalendarEvent,
@@ -419,16 +418,38 @@ function renderPlan() {
   });
 }
 
-function runPlan() {
+let planReq = 0;
+async function runPlan() {
   if (!hero) return;
-  if (!getToken()) {
+  const token = getToken();
+  if (!token) {
     plan = null;
     renderUpgrade();
     renderCalendar();
     return;
   }
   const grade = Number(($("pGrade") as HTMLSelectElement).value) as 9 | 10 | 11 | 12;
-  plan = recommendPlan(getAll(), { grade, goal: hero.goal, country: hero.country, region: hero.region, environment: "any", window: { start: hero.from, end: hero.to } });
+  const body = { grade, goal: hero.goal, country: hero.country, region: hero.region, environment: "any", window: { start: hero.from, end: hero.to } };
+  const reqId = ++planReq;
+  try {
+    // Plans are computed and gated server-side (PAID_ACCESS_TOKENS); the browser never runs recommendPlan.
+    const r = await fetch("/api/recommend", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+    if (reqId !== planReq) return;
+    if (r.status === 401) {
+      setToken(null);
+      plan = null;
+      renderUpgrade();
+      renderCalendar();
+      toast(t("paid.invalid"));
+      return;
+    }
+    if (!r.ok) throw new Error(String(r.status));
+    plan = (await r.json()) as RecommendResult;
+  } catch {
+    if (reqId !== planReq) return;
+    toast(t("paid.error"));
+    return;
+  }
   renderPlan();
   renderCalendar();
 }
