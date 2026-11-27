@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Extracurricular Finder — cost, time, deadlines and real signals for North American families</title>
-  <meta name="description" content="Search 330+ extracurricular programs, competitions and research opportunities for high school students. See cost, hours, deadlines, selectivity and who runs each program." />
+  <title>Break Planner — plan your kids' next school break</title>
+  <meta name="description" content="See your kids' next school break on a calendar — public holidays, long weekends and school breaks — and plan programs, competitions and research opportunities ahead of the deadlines." />
   <!-- Report channel for data issues: set one of these before deploy -->
   <meta name="issues-repo" content="" />
   <meta name="feedback-email" content="" />
@@ -15,99 +15,204 @@
 <body>
 <header>
   <div class="brand">
-    <h1>Extracurricular Finder</h1>
-    <span class="badge-count" id="totalBadge">Loading…</span>
+    <h1 data-i18n="brand">Break Planner</h1>
+    <span class="badge-count" id="totalBadge" data-i18n="loading">Loading…</span>
   </div>
+  <nav class="view-tabs" data-i18n-aria="nav.label" aria-label="Views">
+    <a href="#plan" class="view-tab" id="tabPlan" data-view="plan" data-i18n="nav.plan">My calendar</a>
+    <a href="#browse" class="view-tab" id="tabBrowse" data-view="browse" data-i18n="nav.browse">Browse programs</a>
+  </nav>
   <div class="header-actions">
-    <button class="btn" id="savedBtn">Saved (<span id="savedCount">0</span>)</button>
-    <a class="btn" href="/llms.txt" title="Connect your AI assistant">For AI assistants</a>
-    <button class="btn btn-primary" id="suggestBtn">+ Suggest a program</button>
+    <button class="btn" id="savedBtn" type="button"><span data-i18n="header.saved">Saved</span> (<span id="savedCount">0</span>)</button>
+    <button class="btn" id="langBtn" type="button" data-i18n="lang.switch" data-i18n-aria="lang.aria" aria-label="Switch language to Chinese">中文</button>
   </div>
 </header>
 
-<div class="container">
-  <form class="ask" id="askForm">
-    <input type="search" id="askInput" placeholder="Describe what you need, e.g. “free summer CS programs for grade 10 in Canada”" />
-    <button class="btn btn-primary" type="submit">Find</button>
-    <div class="hint" id="askHint">Plain-English search. We turn it into the filters below; you can adjust them.</div>
-  </form>
+<main class="container">
+  <!-- ============ View 1: calendar (primary) ============ -->
+  <section id="view-plan" class="view" aria-labelledby="heroTitle">
+    <form class="hero" id="heroForm" novalidate>
+      <h2 id="heroTitle" class="hero-title" data-i18n="hero.title">Another break. Not sure what your kids are doing?</h2>
+      <div class="hero-fields">
+        <div class="field">
+          <label for="hCountry" data-i18n="hero.country">Country</label>
+          <select id="hCountry">
+            <option value="CA" data-i18n="country.CA">Canada</option>
+            <option value="US" data-i18n="country.US">United States</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="hRegion" data-i18n="hero.region">State / Province</label>
+          <select id="hRegion"></select>
+        </div>
+        <div class="field">
+          <label for="hSchool" data-i18n="hero.school">School (optional)</label>
+          <input id="hSchool" type="text" autocomplete="off" data-i18n-placeholder="hero.school.ph" placeholder="e.g. TDSB or your school's name" />
+        </div>
+        <div class="field">
+          <label for="hGoal" data-i18n="hero.goal">Academic goal</label>
+          <select id="hGoal">
+            <option value="undecided" data-i18n="goal.undecided">Undecided</option>
+            <option value="cs" data-i18n="goal.cs">Computer Science</option>
+            <option value="math_science" data-i18n="goal.math_science">Math &amp; Science</option>
+            <option value="medicine_health" data-i18n="goal.medicine_health">Medicine &amp; Health</option>
+            <option value="business_econ" data-i18n="goal.business_econ">Business &amp; Economics</option>
+            <option value="writing_journalism" data-i18n="goal.writing_journalism">Writing &amp; Journalism</option>
+            <option value="arts" data-i18n="goal.arts">Arts</option>
+          </select>
+        </div>
+        <fieldset class="field field-dates">
+          <legend data-i18n="hero.dates">Break dates</legend>
+          <div class="date-pair">
+            <input id="hFrom" type="date" required data-i18n-aria="hero.from" aria-label="Break starts" />
+            <span aria-hidden="true">–</span>
+            <input id="hTo" type="date" required data-i18n-aria="hero.to" aria-label="Break ends" />
+          </div>
+        </fieldset>
+        <div class="field field-submit">
+          <button class="btn btn-primary btn-lg" type="submit" data-i18n="hero.submit">Show my calendar</button>
+        </div>
+      </div>
+    </form>
 
-  <div class="controls">
-    <input type="search" id="q" placeholder="Keyword (Google, robotics, olympiad…)" />
-    <select id="audience">
-      <option value="high_school">High school</option>
-      <option value="undergraduate">University (undergrad)</option>
-      <option value="">All audiences</option>
-    </select>
-    <select id="grade">
-      <option value="">Any grade</option>
-      <option value="9">Grade 9</option><option value="10">Grade 10</option>
-      <option value="11">Grade 11</option><option value="12">Grade 12</option>
-    </select>
-    <select id="subject"><option value="">Any subject</option></select>
-    <select id="category">
-      <option value="">Any type</option>
-      <option>Program</option><option>Competition</option><option>Academic Research</option>
-      <option>Community Service</option><option>Club</option>
-    </select>
-    <select id="environment">
-      <option value="">Online or in person</option>
-      <option value="in_person">In person</option><option value="hybrid">Hybrid</option><option value="online">Online</option>
-    </select>
-    <select id="organizer">
-      <option value="">Any organizer</option>
-      <option value="company">Company</option>
-      <option value="nonprofit">Nonprofit / foundation</option>
-      <option value="university_program">University</option>
-      <option value="education_org">Education company / school</option>
-      <option value="government">Government</option>
-    </select>
-    <select id="country">
-      <option value="">US, Canada or global</option>
-      <option value="CA">Canada</option><option value="US">United States</option><option value="Global">Global / online</option>
-    </select>
-    <select id="home"><option value="">Home city (for commute)</option></select>
-    <select id="sort">
-      <option value="">Best signal first</option>
-      <option value="convenience">Easiest logistics first</option>
-      <option value="relevance">Best keyword match</option>
-      <option value="deadline">Deadline soonest</option>
-      <option value="name">A–Z</option>
-    </select>
-    <label class="check"><input type="checkbox" id="verified" /> Verified facts only</label>
-  </div>
+    <section class="wall" id="wall" aria-labelledby="wallTitle" hidden>
+      <span class="wall-title" id="wallTitle" data-i18n="wall.title">High school programs from companies like</span>
+      <span class="wall-names" id="wallNames"></span>
+      <span class="wall-free" id="wallFree" hidden></span>
+    </section>
 
-  <div class="stats-bar">
-    <span id="resultStats">Loading…</span>
-    <span class="chips" id="appliedChips"></span>
-  </div>
+    <section id="calendarSection" class="cal-section" aria-live="polite">
+      <p class="cal-prompt" id="calPrompt" data-i18n="cal.prompt">Pick your area and dates, then tap “Show my calendar”.</p>
+      <div id="calBody" hidden>
+        <div class="paid-strip" id="paidStrip">
+          <div class="paid-strip-main">
+            <span class="paid-spark" aria-hidden="true">&#10024;</span>
+            <strong data-i18n="paid.cta">Fill this break with programs</strong>
+          </div>
+          <div class="paid-strip-actions">
+            <label for="pGrade" class="inline-label" data-i18n="paid.grade">Grade</label>
+            <select id="pGrade">
+              <option value="9">9</option><option value="10" selected>10</option><option value="11">11</option><option value="12">12</option>
+            </select>
+            <button class="btn btn-primary" id="paidBtn" type="button" data-i18n="paid.go">Show plan</button>
+          </div>
+        </div>
+        <div id="paidPanel" class="paid-panel" hidden></div>
 
-  <div class="grid" id="cardsGrid"></div>
-</div>
+        <div class="cal-head">
+          <div class="cal-board" id="calBoard"></div>
+          <div class="cal-actions">
+            <button class="btn" id="addBlockBtn" type="button" data-i18n="cal.addActivity">+ Add activity</button>
+            <button class="btn" id="icsExportBtn" type="button" data-i18n="cal.export">Export .ics</button>
+          </div>
+        </div>
+        <div class="warn-box" id="overlapWarn" role="alert" hidden></div>
+        <ul class="legend" id="calLegend" data-i18n-aria="cal.legend" aria-label="Legend"></ul>
+        <div class="cal-months" id="calMonths"></div>
+        <section class="agenda" aria-labelledby="agendaTitle">
+          <h3 id="agendaTitle" data-i18n="cal.agenda">In these dates</h3>
+          <ul class="agenda-list" id="agendaList"></ul>
+        </section>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============ View 2: browse programs (secondary) ============ -->
+  <section id="view-browse" class="view" hidden>
+    <form class="ask" id="askForm">
+      <input type="search" id="askInput" data-i18n-placeholder="ask.ph" data-i18n-aria="ask.aria" placeholder="Describe what you need" aria-label="Describe what you need" />
+      <button class="btn btn-primary" type="submit" data-i18n="ask.find">Find</button>
+      <div class="hint" id="askHint" aria-live="polite"></div>
+    </form>
+
+    <div class="controls">
+      <input type="search" id="q" data-i18n-placeholder="f.q" data-i18n-aria="f.qAria" aria-label="Keyword" />
+      <select id="grade" data-i18n-aria="f.grade" aria-label="Grade">
+        <option value="" data-i18n="f.grade.any">Any grade</option>
+        <option value="9">9</option><option value="10">10</option>
+        <option value="11">11</option><option value="12">12</option>
+      </select>
+      <select id="subject" data-i18n-aria="f.subject" aria-label="Subject"><option value="" data-i18n="f.subject.any">Any subject</option></select>
+      <select id="environment" data-i18n-aria="f.env" aria-label="Format">
+        <option value="" data-i18n="f.env.any">Online or in person</option>
+        <option value="in_person" data-i18n="env.in_person">In person</option><option value="hybrid" data-i18n="env.hybrid">Hybrid</option><option value="online" data-i18n="env.online">Online</option>
+      </select>
+      <details class="more-filters" id="moreFilters">
+        <summary data-i18n="f.more">More filters</summary>
+        <div class="controls-more">
+          <select id="audience" data-i18n-aria="f.audience" aria-label="Audience">
+            <option value="high_school" data-i18n="f.aud.high_school">High school</option>
+            <option value="undergraduate" data-i18n="f.aud.undergraduate">University (undergrad)</option>
+            <option value="" data-i18n="f.aud.all">All audiences</option>
+          </select>
+          <select id="category" data-i18n-aria="f.category" aria-label="Type">
+            <option value="" data-i18n="f.cat.any">Any type</option>
+            <option value="Program" data-i18n="f.cat.Program">Program</option>
+            <option value="Competition" data-i18n="f.cat.Competition">Competition</option>
+            <option value="Academic Research" data-i18n="f.cat.Academic Research">Academic Research</option>
+            <option value="Community Service" data-i18n="f.cat.Community Service">Community Service</option>
+            <option value="Club" data-i18n="f.cat.Club">Club</option>
+          </select>
+          <select id="organizer" data-i18n-aria="f.organizer" aria-label="Organizer">
+            <option value="" data-i18n="f.org.any">Any organizer</option>
+            <option value="company" data-i18n="org.company">Company</option>
+            <option value="nonprofit" data-i18n="f.org.nonprofit">Nonprofit / foundation</option>
+            <option value="university_program" data-i18n="org.university_program">University</option>
+            <option value="education_org" data-i18n="f.org.education_org">Education company / school</option>
+            <option value="government" data-i18n="org.government">Government</option>
+          </select>
+          <select id="country" data-i18n-aria="f.country" aria-label="Country">
+            <option value="" data-i18n="f.country.any">US, Canada or global</option>
+            <option value="CA" data-i18n="country.CA">Canada</option><option value="US" data-i18n="country.US">United States</option><option value="Global" data-i18n="f.country.Global">Global / online</option>
+          </select>
+          <select id="home" data-i18n-aria="f.home" aria-label="Home city"><option value="" data-i18n="f.home">Home city (for commute)</option></select>
+          <select id="sort" data-i18n-aria="f.sort" aria-label="Sort">
+            <option value="" data-i18n="f.sort.signal">Best signal first</option>
+            <option value="convenience" data-i18n="f.sort.convenience">Easiest logistics first</option>
+            <option value="relevance" data-i18n="f.sort.relevance">Best keyword match</option>
+            <option value="deadline" data-i18n="f.sort.deadline">Deadline soonest</option>
+            <option value="name" data-i18n="f.sort.name">A–Z</option>
+          </select>
+          <label class="check"><input type="checkbox" id="verified" /> <span data-i18n="f.verified">Verified facts only</span></label>
+        </div>
+      </details>
+    </div>
+
+    <div class="stats-bar">
+      <span id="resultStats" data-i18n="loading">Loading…</span>
+      <span class="chips" id="appliedChips"></span>
+    </div>
+
+    <div class="grid" id="cardsGrid"></div>
+  </section>
+</main>
 
 <footer>
-  “Unverified” means we have not confirmed it on the official site yet. Always confirm dates and fees with the program.
-  Signals follow one rule: free + selective programs carry the most weight with admissions; paid + open programs the least. A big-company name alone does not mean high value.
-  Commute times are rough estimates from city-to-city distance; check the real route.
+  <span data-i18n="footer.line">“Unverified” means not yet confirmed on the official site — always confirm dates and fees with the program.</span>
+  <span class="footer-links">
+    <a href="#how-we-rank" id="rankLink" data-i18n="footer.rank">How we rank</a>
+    <a href="/llms.txt" data-i18n="footer.ai">For AI assistants</a>
+    <button class="linklike" id="suggestBtn" type="button" data-i18n="footer.suggest">+ Suggest a program</button>
+  </span>
 </footer>
 
 <div class="tray" id="tray">
   <span id="trayText"></span>
-  <button id="compareBtn">Compare</button>
-  <button id="clearCmpBtn">Clear</button>
+  <button id="compareBtn" type="button" data-i18n="tray.compare">Compare</button>
+  <button id="clearCmpBtn" type="button" data-i18n="tray.clear">Clear</button>
 </div>
 
 <div class="modal-backdrop" id="modal" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-header">
       <h2 id="modalTitle"></h2>
-      <button class="close-btn" id="modalClose" aria-label="Close">&times;</button>
+      <button class="close-btn" id="modalClose" type="button" data-i18n-aria="close" aria-label="Close">&times;</button>
     </div>
     <div class="modal-body" id="modalBody"></div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="/app.js"></script>
 </body>
 </html>
