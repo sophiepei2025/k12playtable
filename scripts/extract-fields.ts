@@ -54,7 +54,7 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
-async function fetchPage(url: string): Promise<string> {
+export async function fetchPage(url: string): Promise<string> {
   const res = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0 (compatible; EdmoatActivitiesBot/0.1; +https://edmoat.com)" },
     redirect: "follow",
