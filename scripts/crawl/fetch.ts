@@ -90,8 +90,17 @@ let sharedBrowser: Browser | null = null;
 async function getBrowser(): Promise<Browser> {
   if (sharedBrowser) return sharedBrowser;
   const { chromium } = await import("playwright");
-  sharedBrowser = await chromium.launch({ headless: true });
-  return sharedBrowser;
+  try {
+    sharedBrowser = await chromium.launch({ headless: true });
+    return sharedBrowser;
+  } catch {
+    const macChrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+    if (existsSync(macChrome)) {
+      sharedBrowser = await chromium.launch({ headless: true, executablePath: macChrome });
+      return sharedBrowser;
+    }
+    throw new Error("Playwright Chromium not found (run `npx playwright install chromium`)");
+  }
 }
 
 export async function closeCrawlerBrowser(): Promise<void> {

@@ -1,3 +1,26 @@
 name,link,note
-Canada-Wide Science Fair (Youth Science Canada),https://youthscience.ca/,加拿大本地候选：跑 npm run extract -- --candidates 抽取字段后人工审核
-Canadian Mathematical Society Competitions,https://cms.math.ca/competitions/,加拿大本地候选
+Canada-Wide Science Fair (Youth Science Canada),https://youthscience.ca/,加拿大全国性科学竞赛
+Canadian Mathematical Society Competitions,https://cms.math.ca/competitions/,加拿大全国性数学竞赛（COMC/CMO）
+University of Toronto DEEP Summer Academy,https://outreach.engineering.utoronto.ca/pre-university-programs/deep-summer-academy/,多大工程学院高中夏校
+University of Toronto Youth Summer Program (Med YSP),https://ysp.utoronto.ca/,多大医学院/法学院高中夏校
+University of Waterloo Catalyst Summer Program,https://uwaterloo.ca/engineering-outreach/programs/high-school-programs/catalyst,滑铁卢工程领导力高中夏校
+University of Waterloo Unlimited,https://uwaterloo.ca/waterloo-unlimited/,滑铁卢跨学科高中项目
+UBC Future Global Leaders,https://extendedlearning.ubc.ca/programs-degrees/ubc-future-global-leaders,UBC 高中夏校
+UBC Geering Up Engineering Outreach,https://geeringup.apsc.ubc.ca/,UBC 工程与 STEM 高中项目
+McGill Summer Academy,https://www.mcgill.ca/summeracademy/,麦吉尔高中夏校
+McMaster University LEAP Summer Program,https://www.eng.mcmaster.ca/mcmaster-engineering-outreach/leap/,麦克马斯特工程高中项目
+Queen's University Enrichment Studies Unit (ESU),https://www.queensu.ca/esu/,女王大学高中拓展项目
+Carleton University Virtual Ventures,https://carleton.ca/vv/,卡尔顿大学 STEM 高中项目
+York University Science Engagement Programs,https://www.yorku.ca/science/youth-programs/,约克大学科学高中项目
+SFU Science AL!VE,https://www.sfu.ca/science/community/science-alive.html,西蒙菲莎大学科学外展
+UAlberta WISEST Summer Research Program,https://www.ualberta.ca/en/women-in-scholarship-engineering-science-technology/programs/summer-research-program/index.html,阿尔伯塔大学 STEM 科研实习
+JA Canada Company Program,https://jacanada.org/programs/company-program/,加拿大青少年创业非营利项目
+Let's Talk Science Challenge,https://letstalkscience.ca/events/lets-talk-science-challenge,加拿大全国 STEM 竞赛
+Canadian Biology Olympiad,https://www.canadianbiologyolympiad.ca/,加拿大全国生物奥赛
+Canadian Chemistry Olympiad,https://www.cco-occ.ca/,加拿大全国化学奥赛
+Canadian Physics Olympiad (CAP),https://www.cap.ca/programs/medals-and-awards/prizes-students/high-school-prize-exam/,加拿大物理协会高中竞赛
+Forum for Young Canadians,https://forum.ca/,加拿大全国青年公民与议会项目
+SickKids Student Advancement Research (StAR),https://www.sickkids.ca/en/research/research-training-centre/summer-research-program/,多伦多病童医院高中科研项目
+Sunnybrook High School Summer Research Program,https://sunnybrook.ca/research/content/?page=sri-ed-hs,多伦多 Sunnybrook 医院高中科研
+Technovation Girls Canada,https://technovationgirls.ca/,加拿大女生科技创业竞赛
+Duke of Edinburgh's International Award Canada,https://dukeofed.org/,爱丁堡公爵国际奖加拿大区
