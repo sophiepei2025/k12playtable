@@ -17,7 +17,21 @@ import { execSync } from "node:child_process";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const p = (...s: string[]) => path.join(ROOT, ...s);
 const [cmd, id, ...rest] = process.argv.slice(2);
+const HIGH_ONLY = rest.includes("--high");
 const fieldsArg = rest.includes("--fields") ? rest[rest.indexOf("--fields") + 1]?.split(",") : undefined;
+
+interface EvidenceEntry {
+  value: unknown;
+  quote: string;
+  source_url?: string;
+  method?: string;
+  year_inferred?: boolean;
+  confidence?: "high" | "medium" | "conflict";
+  rule_value?: unknown;
+  rule_quote?: string;
+  llm_value?: unknown;
+  llm_quote?: string;
+}
 
 interface Review {
   id: string;
@@ -27,9 +41,28 @@ interface Review {
   fetched_at: string;
   model: string;
   proposed_patch: Record<string, unknown> & { verified_fields: string[] };
-  evidence: Record<string, { value: unknown; quote: string; year_inferred?: boolean }>;
+  evidence: Record<string, EvidenceEntry>;
   dropped_unquoted: string[];
   dropped_weak_evidence?: Array<{ field: string; value: unknown; quote: string; reason: string }>;
+}
+
+const PATCH_TO_EVIDENCE_KEY: Record<string, string> = {
+  "dates.app_open": "app_open",
+  "dates.app_deadline": "app_deadline",
+  "dates.start": "start",
+  "dates.end": "end",
+  "eligibility.grades": "grades",
+  "eligibility.citizenship": "citizenship",
+  "eligibility.international_ok": "international_ok",
+  "region.city": "city",
+  "status": "discontinued",
+};
+
+export function highConfidenceFields(r: Review): string[] {
+  return r.proposed_patch.verified_fields.filter((f) => {
+    const evKey = PATCH_TO_EVIDENCE_KEY[f] ?? f;
+    return r.evidence[evKey]?.confidence === "high";
+  });
 }
 
 const load = (rid: string): Review => {
@@ -55,7 +88,8 @@ function filterPatch(r: Review, only?: string[]) {
 }
 
 function approve(r: Review) {
-  const patch = filterPatch(r, fieldsArg);
+  const selectedFields = HIGH_ONLY ? highConfidenceFields(r) : fieldsArg;
+  const patch = filterPatch(r, selectedFields);
   if (r.candidate) {
     const e = r.evidence as Record<string, { value: unknown }>;
     const name = (e.name?.value as string) ?? r.name;
@@ -98,9 +132,23 @@ switch (cmd) {
   case "list": {
     const files = existsSync(p("data/review")) ? readdirSync(p("data/review")).filter((f) => f.endsWith(".json")) : [];
     if (!files.length) console.log("No pending reviews.");
-    for (const f of files) {
-      const r = JSON.parse(readFileSync(p("data/review", f), "utf8")) as Review;
-      console.log(`${r.id.padEnd(42)} ${String(r.proposed_patch.verified_fields.length).padStart(2)} field(s)  ${r.dropped_unquoted.length ? `(${r.dropped_unquoted.length} dropped)` : ""}  ${r.candidate ? "[new]" : ""}`);
+    const reviews = files.map((f) => JSON.parse(readFileSync(p("data/review", f), "utf8")) as Review);
+    const counts = (r: Review) => {
+      const vals = Object.values(r.evidence);
+      return {
+        high: vals.filter((v) => v.confidence === "high").length,
+        med: vals.filter((v) => v.confidence === "medium").length,
+        conf: vals.filter((v) => v.confidence === "conflict").length,
+      };
+    };
+    reviews.sort((a, b) => {
+      const ca = counts(a), cb = counts(b);
+      return cb.high - ca.high || b.proposed_patch.verified_fields.length - a.proposed_patch.verified_fields.length || a.id.localeCompare(b.id);
+    });
+    for (const r of reviews) {
+      const c = counts(r);
+      const confTag = c.high + c.med + c.conf > 0 ? `[H:${c.high} M:${c.med} C:${c.conf}]` : "";
+      console.log(`${r.id.padEnd(40)} ${String(r.proposed_patch.verified_fields.length).padStart(2)} field(s) ${confTag.padEnd(14)} ${r.dropped_unquoted.length ? `(${r.dropped_unquoted.length} dropped)` : ""} ${r.candidate ? "[new]" : ""}`);
     }
     break;
   }
@@ -108,8 +156,16 @@ switch (cmd) {
     const r = load(id);
     console.log(`${r.name}\n${r.url}\nfetched ${r.fetched_at} · ${r.model}\n`);
     for (const [k, v] of Object.entries(r.evidence)) {
-      const flag = v.year_inferred ? " \x1b[33m[YEAR_INFERRED]\x1b[0m" : "";
-      console.log(`  ${k.padEnd(18)} ${JSON.stringify(v.value)}${flag}\n  ${"".padEnd(18)} “${v.quote}”`);
+      const conf = v.confidence ? ` [${v.confidence.toUpperCase()}]` : "";
+      const yr = v.year_inferred ? " \x1b[33m[YEAR_INFERRED]\x1b[0m" : "";
+      const src = v.source_url ? ` (${v.source_url}${v.method ? `, ${v.method}` : ""})` : "";
+      if (v.confidence === "conflict") {
+        console.log(`  \x1b[31m${k.padEnd(18)} CONFLICT\x1b[0m`);
+        console.log(`  ${"".padEnd(18)} rule: ${JSON.stringify(v.rule_value)} — “${v.rule_quote}”`);
+        console.log(`  ${"".padEnd(18)} llm:  ${JSON.stringify(v.llm_value)} — “${v.llm_quote}”`);
+      } else {
+        console.log(`  ${k.padEnd(18)} ${JSON.stringify(v.value)}${conf}${yr}${src}\n  ${"".padEnd(18)} “${v.quote}”`);
+      }
     }
     if (r.dropped_unquoted.length) console.log(`\n  dropped (no matching quote on page): ${r.dropped_unquoted.join(", ")}`);
     if (r.dropped_weak_evidence?.length) {

@@ -31,9 +31,12 @@ const opt = (n: string) => {
 };
 const YES = flag("yes");
 const CANDIDATES = flag("candidates");
+const V2 = flag("v2");
+const RULES_ONLY = flag("rules-only");
 const LIMIT = Number(opt("limit") ?? 20);
 const IDS = opt("ids")?.split(",").map((s) => s.trim()).filter(Boolean);
-const CONCURRENCY = Number(opt("concurrency") ?? 3);
+const CONCURRENCY = Number(opt("concurrency") ?? (V2 ? 4 : 3));
+const MAX_COST_USD = Number(opt("max-cost") ?? 0.5);
 const FORCE = flag("force");
 
 // ---------- page fetch ----------
@@ -139,10 +142,17 @@ const ELIGIBILITY_QUALIFIER_RE = /\b(citizen|citizenship|resident|residency|perm
 const FULL_AID_RE = /\b(full|100%|no cost|zero cost|tuition[- ]free|all expenses|full[- ]ride|full[- ]tuition|completely covered)\b/i;
 const DATE_FIELDS = new Set(["app_open", "app_deadline", "start", "end"]);
 
+const WORD_NUMS: Record<number, string> = {
+  1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
+  7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve",
+};
+
 function quoteHasNumber(quote: string, num: number): boolean {
   const s = String(num);
   const qNoComma = quote.replace(/,/g, "");
   if (new RegExp(`(?<!\\d)${s.replace(".", "\\.")}(?!\\d)`).test(qNoComma)) return true;
+  const word = WORD_NUMS[num];
+  if (word && new RegExp(`\\b${word}\\b`, "i").test(quote)) return true;
   return false;
 }
 
@@ -372,43 +382,67 @@ async function main() {
   const client = new LlmClient({ onUsage: (u: LlmUsage) => usage.push(u) });
   const model = client.modelFor("extract");
   const price = priceFor(client.provider, model);
-  const estIn = 6500, estOut = 700; // tokens per page (24k chars ≈ 6k tokens + prompt)
+  const estIn = V2 ? 9600 : 6500;
+  const estOut = V2 ? 1200 : 700;
   const est = price ? (targets.length * (estIn * price[0] + estOut * price[1])) / 1e6 : null;
 
-  console.log(`\nextract: ${targets.length} page(s) · provider ${client.provider} · model ${model}`);
+  console.log(`\nextract${V2 ? " --v2" : ""}${RULES_ONLY ? " --rules-only" : ""}: ${targets.length} page(s) · provider ${client.provider} · model ${model}`);
   for (const t of targets.slice(0, 15)) console.log(`  - ${t.id}  ${t.link}`);
   if (targets.length > 15) console.log(`  … and ${targets.length - 15} more`);
-  console.log(`  estimated cost ≈ ${est === null ? "unknown (no price for model)" : `$${est.toFixed(4)}`} (realtime price; batch would be ~50%)\n`);
+  console.log(`  estimated cost ≈ ${est === null ? "unknown (no price for model)" : `$${est.toFixed(4)}`} (budget cap $${MAX_COST_USD.toFixed(2)})\n`);
 
   if (!YES) {
     console.log("Dry run. Nothing was fetched or sent. Add --yes to run.");
     return;
   }
-  if (!client.configured) {
+  if (!RULES_ONLY && !client.configured) {
     console.error(`${PROVIDERS[client.provider].keyEnv} is not set (LLM_PROVIDER=${client.provider}). Copy .env.example to .env and fill it in.`);
     process.exit(1);
   }
   mkdirSync(p("data/review"), { recursive: true });
-  let ok = 0, failed = 0;
+  let ok = 0, failed = 0, budgetStopped = false;
   const queue = [...targets];
-  await Promise.all(
-    Array.from({ length: Math.max(1, CONCURRENCY) }, async () => {
-      for (let t = queue.shift(); t; t = queue.shift()) {
-        try {
-          const r = await runOne(client, t);
-          ok++;
-          const notes = [
-            r.dropped ? `${r.dropped} unquoted` : "",
-            r.weak ? `${r.weak} weak` : "",
-          ].filter(Boolean).join(", ");
-          console.log(`  ✓ ${t.id}: ${r.fields} field(s) proposed${notes ? ` (${notes} dropped)` : ""}`);
-        } catch (e) {
-          failed++;
-          console.log(`  ✗ ${t.id}: ${(e as Error).message.slice(0, 160)}`);
+  const { runV2Extraction } = V2 ? await import("./crawl/v2.js") : { runV2Extraction: null };
+  const { closeCrawlerBrowser } = V2 ? await import("./crawl/fetch.js") : { closeCrawlerBrowser: async () => {} };
+
+  try {
+    await Promise.all(
+      Array.from({ length: Math.max(1, Math.min(CONCURRENCY, V2 ? 4 : CONCURRENCY)) }, async () => {
+        for (let t = queue.shift(); t; t = queue.shift()) {
+          const spent = usage.reduce((s, u) => s + (u.cost_usd ?? 0), 0);
+          if (spent >= MAX_COST_USD) {
+            budgetStopped = true;
+            break;
+          }
+          try {
+            if (V2 && runV2Extraction) {
+              const r = await runV2Extraction(RULES_ONLY ? null : client, t, { force: FORCE, today, rulesOnly: RULES_ONLY });
+              writeFileSync(p("data/review", `${t.id}.json`), JSON.stringify(r.review, null, 2) + "\n");
+              ok++;
+              const fCount = (r.review.proposed_patch as { verified_fields: string[] }).verified_fields.length;
+              console.log(`  ✓ ${t.id}: ${fCount} field(s) [rules:${r.rulesCount}, llm:${r.llmCount}, conflict:${r.conflictsCount}] (fetch:${r.methodCounts.fetch} browser:${r.methodCounts.browser} pdf:${r.methodCounts.pdf})`);
+            } else {
+              const r = await runOne(client, t);
+              ok++;
+              const notes = [
+                r.dropped ? `${r.dropped} unquoted` : "",
+                r.weak ? `${r.weak} weak` : "",
+              ].filter(Boolean).join(", ");
+              console.log(`  ✓ ${t.id}: ${r.fields} field(s) proposed${notes ? ` (${notes} dropped)` : ""}`);
+            }
+          } catch (e) {
+            failed++;
+            console.log(`  ✗ ${t.id}: ${(e as Error).message.slice(0, 160)}`);
+          }
         }
-      }
-    }),
-  );
+      }),
+    );
+  } finally {
+    await closeCrawlerBrowser();
+  }
+  if (budgetStopped) {
+    console.warn(`Stopped early: LLM cost reached budget cap $${MAX_COST_USD.toFixed(2)}`);
+  }
   const cost = usage.reduce((s, u) => s + (u.cost_usd ?? 0), 0);
   const tokens = usage.reduce((s, u) => s + u.prompt_tokens + u.completion_tokens, 0);
   mkdirSync(p("data/cache"), { recursive: true });
