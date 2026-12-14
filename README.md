@@ -77,13 +77,15 @@ data/seed/candidates.csv         新活动候选（加拿大优先）
 **补数据流程：**
 
 ```bash
-npm run extract -- --limit 50          # 先 dry run：列出页面 + 预估费用
-npm run extract -- --limit 50 --yes    # 真正调用 Qwen
-npm run review -- list
-npm run review -- show <id>
+npm run crawl -- --limit 20              # v2 定向爬取（首页+子页+规则+分段LLM）dry run
+npm run crawl -- --limit 20 --yes        # 真正执行 v2 抓取与抽取
+npm run crawl:recheck                    # 复查已核实条目的来源页 hash 与链接健康
+npm run review -- list                   # 按 high 置信度排序查看待审核队列
+npm run review -- show <id>              # 高亮冲突与推断年份
+npm run review -- approve <id> --high    # 仅批准 high 置信度字段
 npm run review -- approve <id> [--fields cost,dates.app_deadline]
 npm run review -- reject <id>
-npm run extract -- --candidates --yes  # 抽取 candidates.csv 里的新活动
+npm run extract -- --candidates --yes    # 抽取 candidates.csv 里的新活动
 ```
 
 抽取出的值必须附带官网页面上的原文引用，引用对不上就丢弃；任何字段不经人工 approve 都不会上线。`null` 一律显示为「Unverified」。
