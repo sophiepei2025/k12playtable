@@ -25,7 +25,8 @@
     "serve": "npm run build && tsx scripts/dev-server.ts",
     "setup:llm": "bash scripts/set-llm-key.sh",
     "setup:qwen": "bash scripts/set-llm-key.sh qwen",
-    "import:external": "tsx scripts/import-external.ts"
+    "import:external": "tsx scripts/import-external.ts",
+    "crawl:eval": "tsx scripts/crawl/eval-offline.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",

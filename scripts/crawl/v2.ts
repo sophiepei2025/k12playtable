@@ -3,9 +3,9 @@
  */
 import { z } from "zod";
 import type { LlmClient } from "../../src/core/llm.js";
-import { Extracted, toPatch, verifyQuotes, type ExtractedT, type WeakEvidenceItem } from "../extract-fields.js";
+import { Extracted, normalizeGrades, toPatch, verifyQuotes, type ExtractedT, type WeakEvidenceItem } from "../extract-fields.js";
 import { crawlActivityPages, type FetchMethod, type FetchedPage } from "./fetch.js";
-import { extractRulesMultiPage, type RuleEvidence, type RuleResultMap } from "./rules.js";
+import { extractRulesMultiPage, normalizeProposedDate, pageRelevance, type RuleEvidence, type RuleResultMap } from "./rules.js";
 
 export interface PageChunk {
   source_url: string;
@@ -27,7 +27,10 @@ export const FIELD_GROUPS: FieldGroupSpec[] = [
       /\b(deadline|apply by|due|closes?|opens?|application|date|dates|timeline|schedule|session)\b/i,
       /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|202\d)\b/i,
     ],
-    promptHint: `- app_open, app_deadline, start, end: dates as YYYY-MM-DD for the NEXT upcoming cycle; if year is omitted on the page, infer the next upcoming year.`,
+    promptHint: `- app_open, app_deadline, start, end: dates as YYYY-MM-DD for the NEXT upcoming cycle; if year is omitted on the page, infer the next upcoming year.
+- A date with an explicit year that is already past belongs to an earlier cycle: return null for it.
+- app_deadline is the deadline to APPLY or SUBMIT an entry — not reference letters, payments, deposits, housing or a scholarship.
+- If the page lists several deadlines (rounds, contests, regions), return the earliest upcoming one and quote it.`,
   },
   {
     id: "cost",
@@ -36,8 +39,9 @@ export const FIELD_GROUPS: FieldGroupSpec[] = [
       /\b(tuition|fee|fees|cost|pricing|free|stipend|paid|scholarship|financial aid|need-based|funded|usd|cad)\b/i,
       /\$\d+/,
     ],
-    promptHint: `- fee_type: free | paid | stipend (students are paid)
-- cost: {min, max, currency USD|CAD} program fee for the student
+    promptHint: `- fee_type: free (no program fee for the student) | paid (the family pays a program fee or tuition) | stipend (the student is paid a wage or stipend to take part)
+  Prize money, scholarships awarded to winners, and "free to apply" do NOT decide fee_type: a contest that is free to enter is "free"; a camp that is free to apply but charges a program fee is "paid".
+- cost: {min, max, currency USD|CAD} program fee the family pays; never a prize, scholarship amount, wage or college tuition
 - aid: none | need_based | full_for_low_income (only if page explicitly states full/100%/no cost) | merit`,
   },
   {
@@ -48,7 +52,7 @@ export const FIELD_GROUPS: FieldGroupSpec[] = [
       /%/,
     ],
     promptHint: `- grades: list of eligible school grades as integers 6..12 (e.g. [9,10,11,12])
-- citizenship: e.g. ["US"], ["CA"] only if explicitly restricted
+- citizenship: country codes only, e.g. ["US"], ["CA"], ["US","CA"], only if explicitly restricted (US permanent residents count as "US")
 - international_ok: true/false only if explicitly stated
 - selectivity: open | selective | highly_selective
 - acceptance_rate: 0-1 only if the page states a percentage/rate`,
@@ -116,6 +120,51 @@ const GroupItemSchema = z
 
 export type ConfidenceLevel = "high" | "medium" | "conflict";
 
+const DATE_FIELDS = new Set(["app_open", "app_deadline", "start", "end"]);
+
+/** Country codes from LLM text like ["US", "permanent resident", "Canadian citizens"]. */
+export function normalizeCitizenship(v: unknown): string[] | null {
+  if (!Array.isArray(v)) return null;
+  const out = new Set<string>();
+  for (const x of v) {
+    const t = String(x);
+    if (/\b(US|U\.S\.|USA|United States|American)\b/i.test(t)) out.add("US");
+    if (/\b(CA|Canada|Canadian)\b/i.test(t)) out.add("CA");
+  }
+  return out.size ? [...out].sort() : null;
+}
+
+/**
+ * Put an LLM value on the same footing as the rules before comparing or keeping it.
+ * Returns { drop: reason } for a value that must not be proposed (e.g. a past-cycle date).
+ */
+export function normalizeLlmField(
+  field: string,
+  value: unknown,
+  quote: string,
+  today: string,
+): { value: unknown; year_inferred?: boolean } | { drop: string } {
+  if (DATE_FIELDS.has(field) && typeof value === "string") {
+    const n = normalizeProposedDate(value, quote, today);
+    if (!n) return { drop: "not a YYYY-MM-DD date" };
+    if ("stale" in n) {
+      // an open date may lie in the past while applications are open
+      if (field === "app_open") return { value };
+      return { drop: "past cycle: the quoted date has already passed" };
+    }
+    return { value: n.iso, ...(n.year_inferred ? { year_inferred: true } : {}) };
+  }
+  if (field === "citizenship") {
+    const c = normalizeCitizenship(value);
+    return c ? { value: c } : { drop: "no country in citizenship value" };
+  }
+  if (field === "grades" && Array.isArray(value)) {
+    const g = normalizeGrades(value as Array<number | string>);
+    return g.length ? { value: g } : { drop: "no grade between 6 and 12" };
+  }
+  return { value };
+}
+
 export interface MergedEvidenceItem {
   value: unknown;
   quote: string;
@@ -123,6 +172,7 @@ export interface MergedEvidenceItem {
   method?: FetchMethod;
   year_inferred?: boolean;
   confidence: ConfidenceLevel;
+  note?: string;
   rule_value?: unknown;
   rule_quote?: string;
   rule_source_url?: string;
@@ -166,7 +216,26 @@ export function mergeRuleAndLlm(
     const r = rules[k as keyof ExtractedT];
     const l = llm[k];
     if (r && l) {
-      if (valuesEqual(r.value, l.value)) {
+      const inAlternatives = !valuesEqual(r.value, l.value) && (r.alternatives ?? []).some((a) => valuesEqual(a, l.value));
+      if (inAlternatives) {
+        // e.g. a page listing several contest deadlines: both sides are right, a person picks one
+        mergedKept[k] = { value: l.value, quote: l.quote };
+        evidence[k] = {
+          value: l.value,
+          quote: l.quote,
+          source_url: l.source_url,
+          method: methodByUrl.get(l.source_url),
+          ...(l.year_inferred ? { year_inferred: true } : {}),
+          confidence: "medium",
+          note: `several values on the page: ${[r.value, ...(r.alternatives ?? [])].map(String).join(", ")}`,
+          rule_value: r.value,
+          rule_quote: r.quote,
+          rule_source_url: r.source_url,
+          llm_value: l.value,
+          llm_quote: l.quote,
+          llm_source_url: l.source_url,
+        };
+      } else if (valuesEqual(r.value, l.value)) {
         const chosenUrl = l.source_url || r.source_url;
         mergedKept[k] = { value: l.value, quote: l.quote };
         evidence[k] = {
@@ -208,6 +277,7 @@ export function mergeRuleAndLlm(
         method: methodByUrl.get(r.source_url),
         ...(r.year_inferred ? { year_inferred: true } : {}),
         confidence: "medium",
+        ...(r.alternatives?.length ? { note: `several values on the page: ${[r.value, ...r.alternatives].map(String).join(", ")}` } : {}),
       };
     } else if (l) {
       mergedKept[k] = { value: l.value, quote: l.quote };
@@ -249,6 +319,7 @@ export async function runV2Extraction(
   const rawRules = extractRulesMultiPage(
     pages.map((pg) => ({ url: pg.url, text: pg.text, html: pg.html })),
     today,
+    { name: target.name, link: target.link },
   );
   // Validate non-JSON-LD rule quotes with verifyQuotes against their source page
   const rules: RuleResultMap = {};
@@ -274,13 +345,15 @@ export async function runV2Extraction(
   const dropped_unquoted: string[] = [];
 
   if (client && client.configured && !opts.rulesOnly) {
-    const chunks = chunkPages(pages.map((pg) => ({ url: pg.url, text: pg.text })));
+    // Only pages about this program go to the model (not the college's tuition page or a 404).
+    const relevant = pages.filter((pg) => pageRelevance(pg, { name: target.name, link: target.link }) > 0);
+    const chunks = chunkPages((relevant.length ? relevant : pages).map((pg) => ({ url: pg.url, text: pg.text })));
     for (const group of FIELD_GROUPS) {
       const top = selectTopChunks(chunks, group, 4);
       if (top.length === 0) continue;
 
       const contextText = top.map((c, i) => `[CHUNK ${i + 1}] SOURCE_URL: ${c.source_url}\n${c.text}`).join("\n\n---\n\n");
-      const sys = `You extract facts about "${target.name}" from the provided official web page chunks.
+      const sys = `Today is ${today}. You extract facts about "${target.name}" from the provided official web page chunks.
 Return ONLY JSON with keys from [${group.fields.join(", ")}].
 For each key, return {"value": ..., "quote": "...", "source_url": "..."} where quote is an EXACT verbatim substring (>= 20 chars) copied from that chunk, and source_url is the chunk's SOURCE_URL. Use null if not stated. Never guess.
 ${group.promptHint}`;
@@ -306,11 +379,16 @@ ${group.promptHint}`;
           const v = verifyQuotes(parsed.data, pgText);
           if (v.kept[field]) {
             const kItem = v.kept[field] as { value: unknown; quote: string; year_inferred?: boolean };
+            const norm = normalizeLlmField(field, kItem.value, kItem.quote, today);
+            if ("drop" in norm) {
+              dropped_weak_evidence.push({ field, value: kItem.value, quote: kItem.quote, reason: norm.drop });
+              continue;
+            }
             llmVerified[field] = {
-              value: kItem.value,
+              value: norm.value,
               quote: kItem.quote,
               source_url: srcUrl,
-              ...(kItem.year_inferred ? { year_inferred: true } : {}),
+              ...(kItem.year_inferred || norm.year_inferred ? { year_inferred: true } : {}),
             };
           } else {
             dropped_unquoted.push(...v.dropped_unquoted);

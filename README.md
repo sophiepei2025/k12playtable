@@ -80,6 +80,7 @@ data/seed/candidates.csv         新活动候选（加拿大优先）
 npm run crawl -- --limit 20              # v2 定向爬取（首页+子页+规则+分段LLM）dry run
 npm run crawl -- --limit 20 --yes        # 真正执行 v2 抓取与抽取
 npm run crawl:recheck                    # 复查已核实条目的来源页 hash 与链接健康
+npm run crawl:eval                       # 离线回归：用已缓存页面重跑规则，对比 review 里的模型值（不联网、不花钱）
 npm run review -- list                   # 按 high 置信度排序查看待审核队列
 npm run review -- show <id>              # 高亮冲突与推断年份
 npm run review -- approve <id> --high    # 仅批准 high 置信度字段

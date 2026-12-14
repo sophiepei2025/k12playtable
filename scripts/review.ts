@@ -27,6 +27,7 @@ interface EvidenceEntry {
   method?: string;
   year_inferred?: boolean;
   confidence?: "high" | "medium" | "conflict";
+  note?: string;
   rule_value?: unknown;
   rule_quote?: string;
   llm_value?: unknown;
@@ -165,6 +166,7 @@ switch (cmd) {
         console.log(`  ${"".padEnd(18)} llm:  ${JSON.stringify(v.llm_value)} — “${v.llm_quote}”`);
       } else {
         console.log(`  ${k.padEnd(18)} ${JSON.stringify(v.value)}${conf}${yr}${src}\n  ${"".padEnd(18)} “${v.quote}”`);
+        if (v.note) console.log(`  ${"".padEnd(18)} \x1b[33m${v.note}\x1b[0m`);
       }
     }
     if (r.dropped_unquoted.length) console.log(`\n  dropped (no matching quote on page): ${r.dropped_unquoted.join(", ")}`);
